@@ -37,4 +37,4 @@ Abra `index.html` no navegador. Para publicar, qualquer hospedagem estática ser
 
 - Criar a caixa contato@agenciakaleidoscopic.com e depois tirar o aviso sobre o e-mail da página de contato
 - Registrar o domínio agenciakaleidoscopic.com e ligá-lo à hospedagem
-- Ligar o formulário a um serviço de envio (Formspree, Resend etc.)
+- O formulário abre a mensagem pronta no WhatsApp (22) 99208-4754 ou no e-mail; trocar o número em `PHONE` e o e-mail em `MAIL`, no script, se mudarem
