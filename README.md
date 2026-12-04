@@ -4,7 +4,7 @@ Site da Kaleidoscopic, agência de marketing e soluções empresariais. Mesma es
 
 ## Estrutura
 
-Um único `index.html` (HTML, CSS e JavaScript, sem dependências) com cinco páginas:
+Um `index.html` (HTML, CSS e JavaScript, sem dependências) e o símbolo em `logo.png`, com cinco páginas:
 
 - **Início**: caleidoscópio ilustrado (cada solução é uma cor do padrão; o botão "Girar" sorteia um novo desenho), seis soluções e jornada integrada
 - **Soluções**: marketing, mídia, sites, marca, CRM e gestão
@@ -14,7 +14,7 @@ Um único `index.html` (HTML, CSS e JavaScript, sem dependências) com cinco pá
 
 ## Identidade visual
 
-A ideia é um caleidoscópio: peças simples que, espelhadas, formam um padrão único. O símbolo são seis losangos coloridos em volta de um centro branco; o nome é escrito em minúsculas.
+A ideia é um caleidoscópio: peças simples que, espelhadas, formam um padrão único. O símbolo (`logo.png`) é uma estrela de caleidoscópio com um K dentro de um hexágono no centro; o nome é escrito em minúsculas.
 
 | Cor | Hex | Solução |
 | --- | --- | --- |

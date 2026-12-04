@@ -146,7 +146,7 @@ textarea{min-height:130px;resize:vertical}
 <header>
   <div class="bar">
     <a class="logo" href="#inicio" aria-label="Kaleidoscopic, início">
-      <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true" id="mark"></svg>
+      <img src="logo.png" width="46" height="46" alt="">
       kaleidoscopic
     </a>
     <button id="menu" class="btn ghost" aria-expanded="false" aria-controls="nav">Menu</button>
@@ -306,7 +306,7 @@ textarea{min-height:130px;resize:vertical}
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="logo" href="#inicio"><svg width="26" height="26" viewBox="-15 -15 30 30" aria-hidden="true" id="mark3"></svg>kaleidoscopic</a>
+        <a class="logo" href="#inicio"><img src="logo.png" width="34" height="34" alt="">kaleidoscopic</a>
         <p style="margin-top:10px;max-width:36ch">Agência de marketing e soluções empresariais. Comunicação, tecnologia e gestão num mesmo desenho.</p>
       </div>
       <div><h3>Navegação</h3><ul><li><a href="#solucoes">Soluções</a></li><li><a href="#metodo">Método</a></li><li><a href="#agencia">A agência</a></li><li><a href="#contato">Contato</a></li></ul></div>
@@ -366,7 +366,7 @@ const icon=(p)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" str
 
 /* marca: seis losangos espelhados */
 const markSvg=S.map((x,i)=>`<path d="M0 0 L5.2 -3 L12 0 L5.2 3Z" fill="${x.c}" transform="rotate(${i*60-90})"/>`).join('')+'<circle r="2.2" fill="#fff"/>';
-['#mark','#mark2','#mark3'].forEach(id=>$(id).innerHTML=markSvg);
+$('#mark2').innerHTML=markSvg;
 
 $('#cards').innerHTML=S.map(x=>`<a class="card" href="#solucoes" data-sol="${x.id}" style="--c:${x.c}"><span class="ic">${icon(x.ico)}</span><h3>${x.n}</h3><p>${x.d}</p><ul class="tags">${x.t.map(t=>`<li>${t}</li>`).join('')}</ul></a>`).join('');
 $('#pieces').innerHTML=S.map((x,i)=>`<li><a href="#solucoes" data-sol="${x.id}" data-k="${i}" style="--c:${x.c}"><i></i>${x.s}</a></li>`).join('');
