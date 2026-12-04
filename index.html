@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaleidoscopic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE agência alegre e segura: cores vivas em campos chapados, textos curtos e diretos
+   IDEA um caleidoscópio: peças soltas (marketing, mídia, sites, marca, CRM, gestão) que, espelhadas, formam um padrão único
+   PICTURE disco de caleidoscópio grande em simetria de 12 fatias; cada solução é uma cor do padrão; Girar sorteia um novo desenho
+   COLOUR branco puro ou noite #120f1f, tinta #17142a, cobalto #3d63f5, Aqua Splash #85ced1, lima #8acb45, sol #ffc53d, tangerina #ff7a45, magenta #e5407e
+   TYPE Unbounded 600 nos títulos + DM Sans no texto
+   LAYOUT texto e disco lado a lado na faixa de abertura, peças clicáveis sob o disco; no celular título, disco, peças, botões */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120f1f);--soft:light-dark(#f6f4fb,#1b1730);--ink:light-dark(#17142a,#f4f2fb);--muted:light-dark(#57526e,#b5b0c9);--line:light-dark(#e6e2f0,#2d2846);--cobalt:#3d63f5;--aqua:#85ced1;--lime:#8acb45;--sun:#ffc53d;--tang:#ff7a45;--mag:#e5407e;--acc:light-dark(#3d63f5,#8ea6ff);--btn-ink:light-dark(#ffffff,#120f1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"DM Sans",sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.8vw,54px)}
+h2{font-size:clamp(26px,3.2vw,38px)}
+h3{font-size:18px;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:12px;z-index:30;background:var(--bg);padding:8px 12px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;padding-inline:max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 18px Unbounded,sans-serif;letter-spacing:-.03em}
+nav.main{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+nav.main a{text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;color:var(--muted)}
+nav.main a:hover,nav.main a[aria-current=page]{color:var(--ink);background:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font:600 15px "DM Sans",sans-serif;text-decoration:none;border:1.5px solid var(--ink);background:var(--ink);color:var(--btn-ink);cursor:pointer}
+.btn:hover{background:var(--acc);border-color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--soft);color:var(--ink);border-color:var(--ink)}
+nav.main .btn{color:var(--btn-ink);margin-left:6px;padding:0 18px}
+nav.main .btn:hover{color:var(--btn-ink)}
+#menu{display:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.hero{background:var(--soft);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 48px;align-items:center}
+.lede{font-size:17px;color:var(--muted);max-width:46ch;margin-top:18px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.scope{display:grid;gap:14px}
+.fig{position:relative;height:clamp(320px,40vw,470px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.disc{transform-box:fill-box;transform-origin:center;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.disc{animation:none}}
+.pieces{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0;margin:0;list-style:none}
+.pieces a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-decoration:none;font-weight:500;font-size:15px}
+.pieces a:hover,.pieces a:focus-visible{border-color:var(--c)}
+.pieces i,.tab i{width:12px;height:12px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%)}
+#turn{min-height:44px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:36px}
+.head p{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--bg);text-decoration:none;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#17142a}
+.card p{color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding:0;list-style:none}
+.tags li{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--soft)}
+.soft{background:var(--soft)}
+.journey{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:start}
+.steps{display:grid;gap:8px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;text-align:left;width:100%;min-height:64px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Unbounded,sans-serif;cursor:pointer}
+.step i{width:18px;height:18px;background:var(--c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.step small{display:block;font:400 14px "DM Sans",sans-serif;color:var(--muted);margin-top:2px}
+.step[aria-selected=true]{border-color:var(--ink);background:color-mix(in srgb,var(--c) 18%,var(--bg))}
+.panel{padding:clamp(24px,3vw,36px);border-radius:20px;background:var(--bg);border:1px solid var(--line);display:grid;gap:16px;border-top:8px solid var(--c)}
+.panel .res{display:flex;gap:10px;align-items:center;font-weight:600}
+.panel .res i{width:14px;height:14px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.spec{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--cobalt) 0 16.6%,var(--aqua) 0 33.3%,var(--lime) 0 50%,var(--sun) 0 66.6%,var(--tang) 0 83.3%,var(--mag) 0)}
+.ctaband{background:var(--cobalt);color:#fff;position:relative;overflow:hidden}
+.ctaband .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;position:relative}
+.ctaband .btn{background:var(--sun);border-color:var(--sun);color:#17142a}
+.ctaband .btn:hover{background:#fff;border-color:#fff}
+.ctaband p{max-width:52ch}
+.ctaband svg{position:absolute;right:-60px;top:50%;width:340px;height:340px;transform:translateY(-50%);opacity:.35;pointer-events:none}
+footer{border-top:1px solid var(--line)}
+.foot{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:32px}
+.foot h3{font-size:14px;margin-bottom:10px}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.foot a{text-decoration:none;color:var(--muted)}.foot a:hover{color:var(--ink)}
+.foot p,.fine{color:var(--muted);font-size:14px}
+.fine{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.tab{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "DM Sans",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--btn-ink);border-color:var(--ink)}
+.sol{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;padding:clamp(24px,4vw,48px);border-radius:24px;background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.sol p{color:var(--muted);font-size:17px;margin-top:14px}
+.sol ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;align-content:start}
+.sol li{padding:14px 16px;border-radius:14px;background:var(--bg)}
+.sol li b{display:block}
+.sol li span{color:var(--muted);font-size:15px}
+.method{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mstep{padding:24px;border-radius:16px;border:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.mstep .dot{width:46px;height:46px;background:var(--c);display:grid;place-items:center;font:600 16px Unbounded,sans-serif;color:#17142a;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.mstep p{color:var(--muted)}
+.mstep .res{font-size:14px;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font:600 16px Unbounded,sans-serif;list-style:none;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;color:var(--acc)}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);padding-bottom:16px;max-width:70ch}
+.faq{max-width:860px}
+.persp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.persp article{padding:28px;border-radius:20px;background:color-mix(in srgb,var(--c) 22%,var(--bg));display:grid;gap:12px;align-content:start}
+.persp p{color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px}
+.two p{color:var(--muted);font-size:17px}
+.two p+p{margin-top:14px}
+.contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px 64px;align-items:start}
+.contact ol{margin:24px 0;padding:0;list-style:none;display:grid;gap:12px}
+.contact ol li{display:flex;gap:12px;align-items:center}
+.contact ol i{flex:none;width:14px;height:14px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.info{display:grid;gap:6px;padding:20px;border-radius:16px;background:var(--soft);font-size:15px}
+.info span{white-space:nowrap}.info .note{white-space:normal}
+form{display:grid;gap:14px;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:20px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+input,select,textarea{font:16px "DM Sans",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--cobalt) 30%,transparent)}
+textarea{min-height:130px;resize:vertical}
+.err{color:light-dark(#b8245d,#ff9cc0);font-size:14px;min-height:1em}
+.ok{display:none;padding:16px;border-radius:14px;background:color-mix(in srgb,var(--aqua) 20%,var(--bg))}
+.ok.on{display:grid;gap:10px}
+.ok pre{white-space:pre-wrap;font:14px/1.5 "DM Sans",sans-serif;margin:0}
+.note{font-size:13px;color:var(--muted)}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.method{grid-template-columns:repeat(2,minmax(0,1fr))}.persp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){#menu{display:inline-flex}nav.main{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;padding:12px max(5vw,16px) 20px;background:var(--bg);border-bottom:1px solid var(--line)}nav.main.open{display:flex}nav.main .btn{margin:8px 0 0}}
+@media(max-width:720px){.hero .wrap,.head,.journey,.sol,.two,.contact,.foot{grid-template-columns:minmax(0,1fr)}.fig{height:min(86vw,400px)}}
+@media(max-width:600px){.logo{font-size:16px;gap:8px}#menu{padding:0 14px}.cards,.method,.row{grid-template-columns:minmax(0,1fr)}.cta .btn{flex:1}.ctaband svg{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header>
+  <div class="bar">
+    <a class="logo" href="#inicio" aria-label="Kaleidoscopic, início">
+      <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true" id="mark"></svg>
+      kaleidoscopic
+    </a>
+    <button id="menu" class="btn ghost" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="main" id="nav" aria-label="Principal">
+      <a href="#inicio">Início</a>
+      <a href="#solucoes">Soluções</a>
+      <a href="#metodo">Método</a>
+      <a href="#agencia">A agência</a>
+      <a class="btn" href="#contato">Vamos conversar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<!-- INÍCIO -->
+<section class="view" data-view="inicio">
+  <div class="band hero">
+    <div class="wrap">
+      <div>
+        <h1>Cada peça no lugar. Um padrão que só a sua empresa tem.</h1>
+        <p class="lede">Marketing, tecnologia e gestão encaixados num mesmo desenho. A Kaleidoscopic junta o que sua empresa precisa para ser encontrada, vender melhor e cuidar de quem já é cliente.</p>
+        <div class="cta"><a class="btn" href="#solucoes">Ver soluções</a><a class="btn ghost" href="#contato">Falar com a gente</a></div>
+      </div>
+      <div class="scope">
+        <div class="fig" id="fig" aria-label="Caleidoscópio com seis peças, uma para cada solução"><svg id="ks" role="img"></svg></div>
+        <ul class="pieces" id="pieces"></ul>
+        <div style="text-align:center"><button class="btn ghost" id="turn" type="button">Girar o caleidoscópio</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band wrap">
+    <div class="head">
+      <h2>Seis peças que se encaixam.</h2>
+      <p>Você pode contratar uma frente específica ou combinar várias. Cada peça foi pensada para formar um desenho único com as outras.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <div class="band soft">
+    <div class="wrap">
+      <div class="head">
+        <h2>Como as peças formam o padrão.</h2>
+        <p>Um exemplo de projeto integrado: do primeiro anúncio ao cliente que volta a comprar.</p>
+      </div>
+      <div class="journey">
+        <div class="steps" role="tablist" id="steps"></div>
+        <div class="panel" role="tabpanel" id="jpanel"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUÇÕES -->
+<section class="view" data-view="solucoes">
+  <div class="band wrap">
+    <div class="head">
+      <h1>O que fazemos pela sua empresa.</h1>
+      <p class="lede">Escolha uma peça para ver o que está incluído e para quem ela faz mais sentido.</p>
+    </div>
+    <div class="tabs" role="tablist" id="soltabs"></div>
+    <div id="soldetail"></div>
+  </div>
+</section>
+
+<!-- MÉTODO -->
+<section class="view" data-view="metodo">
+  <div class="band wrap">
+    <div class="head">
+      <h1>Um caminho claro, do diagnóstico à evolução.</h1>
+      <p class="lede">Você acompanha as decisões e aprova cada entrega. Sem surpresas no escopo, no prazo ou no investimento.</p>
+    </div>
+    <div class="spec" aria-hidden="true" style="margin-bottom:20px"></div>
+    <div class="method" id="method"></div>
+  </div>
+  <div class="band soft">
+    <div class="wrap faq">
+      <h2 style="margin-bottom:20px">Dúvidas frequentes</h2>
+      <div id="faq"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AGÊNCIA -->
+<section class="view" data-view="agencia">
+  <div class="band wrap">
+    <div class="two">
+      <h1>Olhamos o negócio inteiro, não só a vitrine.</h1>
+      <div>
+        <p>A Kaleidoscopic nasceu para juntar o que costuma ficar separado: a comunicação que atrai, a tecnologia que organiza e a gestão que decide.</p>
+        <p>Num caleidoscópio, peças simples ganham sentido quando se refletem umas nas outras. É assim que trabalhamos: cada frente conversa com as demais, e o resultado é um desenho que só a sua empresa tem.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band soft">
+    <div class="wrap">
+      <div class="head"><h2>Três perspectivas em cada projeto.</h2><p>Um bom resultado precisa fazer sentido para quem compra, para quem atende e para quem decide.</p></div>
+      <div class="persp" id="persp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="view" data-view="contato">
+  <div class="band wrap contact">
+    <div>
+      <h1>Conte o que sua empresa precisa.</h1>
+      <p class="lede">Não precisa ter todas as respostas. Comece pelo desafio, e a gente ajuda a encaixar as peças do próximo passo.</p>
+      <ol>
+        <li style="--c:var(--cobalt)"><i></i>Você conta o contexto do projeto.</li>
+        <li style="--c:var(--sun)"><i></i>Conversamos sobre objetivos e prioridades.</li>
+        <li style="--c:var(--mag)"><i></i>Enviamos uma proposta com escopo e prazos.</li>
+      </ol>
+      <div class="info">
+        <b>Contato direto</b>
+        <span>contato@kaleidoscopic.com.br</span>
+        <span>(11) 5555-0147</span>
+        <span class="note">E-mail e telefone de exemplo: troque pelos dados reais.</span>
+      </div>
+    </div>
+    <form id="form" novalidate>
+      <div class="row">
+        <label for="f-nome">Seu nome<input id="f-nome" name="nome" autocomplete="name" required></label>
+        <label for="f-email">E-mail<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <div class="row">
+        <label for="f-empresa">Empresa (opcional)<input id="f-empresa" name="empresa" autocomplete="organization"></label>
+        <label for="f-assunto">Assunto<select id="f-assunto" name="assunto" required></select></label>
+      </div>
+      <label for="f-msg">Sobre o projeto<textarea id="f-msg" name="msg" required placeholder="O que você quer melhorar ou construir?"></textarea></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit">Enviar pedido</button>
+      <p class="note">Usamos seus dados apenas para responder ao pedido.</p>
+      <div class="ok" id="ok" role="status">
+        <b>Pedido pronto. Obrigado!</b>
+        <p class="note">Nesta prévia o formulário ainda não está ligado a um e-mail. Copie o resumo abaixo se quiser enviá-lo agora.</p>
+        <pre id="resumo"></pre>
+        <button class="btn ghost" type="button" id="copy">Copiar resumo</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="band ctaband" id="ctaband">
+  <svg viewBox="-15 -15 30 30" aria-hidden="true" id="mark2"></svg>
+  <div class="wrap">
+    <div>
+      <h2>Boas ideias formam padrões únicos.</h2>
+      <p style="margin-top:10px">Conte sobre o seu projeto e receba uma proposta pensada para o momento da sua empresa.</p>
+    </div>
+    <a class="btn" href="#contato">Conte sobre seu projeto</a>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#inicio"><svg width="26" height="26" viewBox="-15 -15 30 30" aria-hidden="true" id="mark3"></svg>kaleidoscopic</a>
+        <p style="margin-top:10px;max-width:36ch">Agência de marketing e soluções empresariais. Comunicação, tecnologia e gestão num mesmo desenho.</p>
+      </div>
+      <div><h3>Navegação</h3><ul><li><a href="#solucoes">Soluções</a></li><li><a href="#metodo">Método</a></li><li><a href="#agencia">A agência</a></li><li><a href="#contato">Contato</a></li></ul></div>
+      <div><h3>Soluções</h3><ul id="footsol"></ul></div>
+    </div>
+    <div class="fine"><span>© 2027 Kaleidoscopic</span><span>Feito de peças, reflexos e cuidado.</span></div>
+  </div>
+</footer>
+
+<script>
+{
+const S=[
+ {id:'marketing',n:'Marketing e conteúdo',s:'Marketing',c:'#3d63f5',d:'Estratégia, redes sociais e conteúdo que fazem sua marca ser lembrada pelo público certo.',t:['Redes sociais','Conteúdo','SEO'],
+  i:[['Planejamento de conteúdo','Calendário editorial com temas, formatos e canais.'],['Gestão de redes sociais','Criação, publicação e acompanhamento dos perfis.'],['SEO','Presença nas buscas do Google com textos e páginas otimizados.']],p:'Empresas que querem uma comunicação constante e com propósito.',
+  ico:'<path d="M5 18V8l10-4v18L5 18Zm0 0H3a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h2m14 2a4 4 0 0 1 0 6"/>'},
+ {id:'midia',n:'Mídia e performance',s:'Mídia',c:'#85ced1',d:'Campanhas no Google e na Meta com dados claros para saber onde investir e o que melhorar.',t:['Google Ads','Meta Ads','Métricas'],
+  i:[['Campanhas pagas','Google Ads e Meta Ads com públicos bem definidos.'],['Mensuração','Painéis simples para acompanhar resultados.'],['Otimização de conversão','Ajustes em anúncios e páginas para gerar mais contatos.']],p:'Negócios que querem previsibilidade na geração de clientes.',
+  ico:'<path d="M3 20h18M6 16v-4m5 4V8m5 8v-6m4-6-5 5-4-3-6 6"/>'},
+ {id:'sites',n:'Sites e experiências',s:'Sites',c:'#8acb45',d:'Sites, landing pages e lojas virtuais bonitos, rápidos e fáceis de usar.',t:['Sites','Landing pages','E-commerce'],
+  i:[['Sites institucionais','Sua empresa apresentada com clareza e credibilidade.'],['Landing pages','Páginas focadas em uma oferta e em um contato.'],['Lojas virtuais e UX/UI','Navegação pensada para quem compra.']],p:'Quem precisa de um endereço digital que converta visitas em conversas.',
+  ico:'<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/>'},
+ {id:'branding',n:'Marca e identidade',s:'Branding',c:'#ffc53d',d:'Identidade visual, posicionamento e tom de voz para sua empresa ser reconhecida.',t:['Logo','Identidade visual','Posicionamento'],
+  i:[['Posicionamento','O que sua marca diz, para quem e por quê.'],['Identidade visual','Logo, cores, tipografia e manual de uso.'],['Materiais','Apresentações, papelaria e peças para redes.']],p:'Empresas novas ou que estão mudando de fase.',
+  ico:'<path d="M12 3 21 20H3Z"/><path d="M12 3v17"/>'},
+ {id:'crm',n:'CRM e relacionamento',s:'CRM',c:'#ff7a45',d:'Contatos organizados, funil comercial e automações para cuidar de cada oportunidade.',t:['CRM','Automação','Pós-venda'],
+  i:[['Implantação de CRM','Funil comercial organizado e integrado aos canais.'],['Automação e nutrição','E-mails e mensagens no momento certo.'],['Pós-venda e retenção','Fluxos para o cliente voltar a comprar.']],p:'Equipes comerciais que perdem contatos ou não sabem de onde eles vêm.',
+  ico:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'},
+ {id:'gestao',n:'Gestão e processos',s:'Gestão',c:'#e5407e',d:'Consultoria para organizar processos, indicadores e rotinas que sustentam o crescimento.',t:['Processos','Indicadores','Consultoria'],
+  i:[['Mapeamento de processos','Como o trabalho acontece hoje e onde melhorar.'],['Indicadores','Os números que importam, em um painel simples.'],['Rotinas e ferramentas','Padrões e sistemas para a equipe trabalhar melhor.']],p:'Empresas em crescimento que precisam de ordem para escalar.',
+  ico:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M4.9 19.1 7 17m10-10 2.1-2.1"/>'}
+];
+const J=[
+ {n:'Atrair',c:'#3d63f5',d:'Conteúdo e anúncios apresentam sua empresa para as pessoas certas.',x:'A campanha leva a uma página que continua a conversa iniciada no anúncio, com a mesma mensagem e a mesma identidade.',r:'Visitas com interesse real',u:['Marketing','Mídia']},
+ {n:'Converter',c:'#8acb45',d:'Um site claro transforma interesse em contato.',x:'A página explica a solução, responde às dúvidas mais comuns e oferece um formulário curto e objetivo.',r:'Interesse que vira contato',u:['Sites','Branding']},
+ {n:'Conectar',c:'#ff7a45',d:'O contato chega organizado para a equipe comercial.',x:'O pedido entra no CRM com a origem e as informações do visitante, para o atendimento começar com contexto.',r:'Uma conversa comercial informada',u:['CRM']},
+ {n:'Cultivar',c:'#e5407e',d:'Depois da venda, o relacionamento continua.',x:'Fluxos de pós-venda, conteúdo útil e indicadores mostram quando e como voltar a falar com cada cliente.',r:'Clientes que voltam a comprar',u:['CRM','Gestão']}
+];
+const M=[
+ {n:'Diagnóstico',c:'#3d63f5',d:'Entendemos seu negócio, seu público e o que precisa melhorar antes de escolher qualquer ferramenta.',r:'Um desafio bem definido'},
+ {n:'Plano',c:'#85ced1',d:'Definimos escopo, prazos, investimento e como os resultados serão acompanhados.',r:'Prioridades alinhadas'},
+ {n:'Execução',c:'#ffc53d',d:'Criamos, testamos e ajustamos cada entrega com sua equipe antes de colocar no ar.',r:'Soluções validadas juntos'},
+ {n:'Evolução',c:'#e5407e',d:'Acompanhamos o uso e os indicadores para orientar os próximos passos.',r:'Melhoria contínua'}
+];
+const F=[
+ ['Preciso contratar todas as soluções?','Não. Você pode começar por uma peça específica e somar outras quando fizer sentido para o seu negócio.'],
+ ['Como são definidos prazo e investimento?','Depois do diagnóstico. O plano considera escopo, prioridades e entregas combinadas, e você aprova antes de começarmos.'],
+ ['Atendem empresas de qualquer porte?','Sim. Adaptamos o tamanho do projeto ao momento da empresa, de quem está começando a quem já tem equipe própria.'],
+ ['Posso começar só com uma ideia?','Pode. Conte o que você quer melhorar; a primeira conversa serve justamente para organizar objetivos e próximos passos.']
+];
+const P=[
+ {n:'Quem compra',c:'#85ced1',d:'Precisa entender rápido o que você oferece e encontrar um caminho simples para falar com sua empresa.'},
+ {n:'Quem atende',c:'#ffc53d',d:'Precisa receber cada contato com contexto: de onde veio, o que procura e o que já foi conversado.'},
+ {n:'Quem decide',c:'#e5407e',d:'Precisa enxergar a jornada inteira, com números claros, para saber onde investir tempo e dinheiro.'}
+];
+const $=s=>document.querySelector(s);
+const icon=(p)=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
+/* marca: seis losangos espelhados */
+const markSvg=S.map((x,i)=>`<path d="M0 0 L5.2 -3 L12 0 L5.2 3Z" fill="${x.c}" transform="rotate(${i*60-90})"/>`).join('')+'<circle r="2.2" fill="#fff"/>';
+['#mark','#mark2','#mark3'].forEach(id=>$(id).innerHTML=markSvg);
+
+$('#cards').innerHTML=S.map(x=>`<a class="card" href="#solucoes" data-sol="${x.id}" style="--c:${x.c}"><span class="ic">${icon(x.ico)}</span><h3>${x.n}</h3><p>${x.d}</p><ul class="tags">${x.t.map(t=>`<li>${t}</li>`).join('')}</ul></a>`).join('');
+$('#pieces').innerHTML=S.map((x,i)=>`<li><a href="#solucoes" data-sol="${x.id}" data-k="${i}" style="--c:${x.c}"><i></i>${x.s}</a></li>`).join('');
+$('#footsol').innerHTML=S.map(x=>`<li><a href="#solucoes" data-sol="${x.id}">${x.n}</a></li>`).join('');
+$('#f-assunto').innerHTML='<option value="">Selecione uma solução</option>'+S.map(x=>`<option>${x.n}</option>`).join('')+'<option>Ainda estou definindo</option>';
+$('#method').innerHTML=M.map((x,i)=>`<article class="mstep" style="--c:${x.c}"><span class="dot">${i+1}</span><h3>${x.n}</h3><p>${x.d}</p><span class="res">${x.r}</span></article>`).join('');
+$('#faq').innerHTML=F.map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+$('#persp').innerHTML=P.map(x=>`<article style="--c:${x.c}"><h3>${x.n}</h3><p>${x.d}</p></article>`).join('');
+
+let ji=0;
+const jr=()=>{
+  $('#steps').innerHTML=J.map((x,i)=>`<button class="step" role="tab" aria-selected="${i===ji}" data-j="${i}" style="--c:${x.c}"><i></i><span>${x.n}<small>${x.d}</small></span></button>`).join('');
+  const x=J[ji];
+  $('#jpanel').style.setProperty('--c',x.c);
+  $('#jpanel').innerHTML=`<h3 style="font-size:24px">${x.n}</h3><p style="color:var(--muted);font-size:17px">${x.x}</p><p class="note">O que esta etapa possibilita</p><p class="res"><i></i>${x.r}</p><ul class="tags">${x.u.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+};
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b){ji=+b.dataset.j;jr();}});
+jr();
+
+let si=0;
+const sr=()=>{
+  $('#soltabs').innerHTML=S.map((x,i)=>`<button class="tab" role="tab" aria-selected="${i===si}" data-s="${i}" style="--c:${x.c}"><i></i>${x.n}</button>`).join('');
+  const x=S[si];
+  $('#soldetail').innerHTML=`<div class="sol" style="--c:${x.c}"><div><span class="ic" style="width:56px;height:56px;border-radius:14px;margin-bottom:18px">${icon(x.ico)}</span><h2>${x.n}</h2><p>${x.d}</p><p><b style="color:var(--ink)">Para quem:</b> ${x.p}</p><div class="cta"><a class="btn" href="#contato" data-ask="${x.n}">Quero esta solução</a></div></div><ul>${x.i.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`;
+};
+$('#soltabs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){si=+b.dataset.s;sr();}});
+sr();
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-sol]');
+  if(a){si=Math.max(0,S.findIndex(x=>x.id===a.dataset.sol));sr();}
+  const q=e.target.closest('[data-ask]');
+  if(q){$('#f-assunto').value=q.dataset.ask;}
+});
+
+/* roteamento por hash */
+const views=['inicio','solucoes','metodo','agencia','contato'];
+const route=()=>{
+  const h=location.hash.slice(1);
+  const v=views.includes(h)?h:'inicio';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+  document.querySelectorAll('nav.main a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  $('#ctaband').style.display=v==='contato'?'none':'';
+  $('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
+  window.scrollTo(0,0);
+  if(v==='inicio')draw();
+};
+window.addEventListener('hashchange',route);
+$('#menu').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(o));});
+
+/* caleidoscópio */
+const ks=$('#ks'),box=$('#fig');
+let seed=20271;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const pol=(r,a)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];
+let pat=[];
+function makePatterns(){
+  pat=[];
+  for(let k=0;k<22;k++){
+    const si=k%S.length,r=.14+rnd()*.84,a=rnd()*30,sz=.04+rnd()*.13,op=.7+rnd()*.3,t=rnd(),rot=rnd()*120;
+    pat.push({si,r,a,sz,op,t,rot});
+  }
+  pat.sort((p,q)=>q.sz-p.sz);
+}
+makePatterns();
+let hot=-1;
+function shapes(){
+  return pat.map(o=>{
+    const [px,py]=pol(o.r,o.a),c=S[o.si].c,op=(hot<0||hot===o.si?o.op:.12).toFixed(2),X=px.toFixed(3),Y=py.toFixed(3),z=o.sz;
+    if(o.t<.4)return `<circle cx="${X}" cy="${Y}" r="${z.toFixed(3)}" fill="${c}" opacity="${op}"/>`;
+    if(o.t<.75)return `<polygon points="0,${(-z*1.3).toFixed(3)} ${(z*1.1).toFixed(3)},${(z*.7).toFixed(3)} ${(-z*1.1).toFixed(3)},${(z*.7).toFixed(3)}" transform="translate(${X} ${Y}) rotate(${o.rot.toFixed(0)})" fill="${c}" opacity="${op}"/>`;
+    return `<ellipse cx="${X}" cy="${Y}" rx="${(z*1.7).toFixed(3)}" ry="${(z*.55).toFixed(3)}" transform="rotate(${o.rot.toFixed(0)} ${X} ${Y})" fill="${c}" opacity="${op}"/>`;
+  }).join('');
+}
+function draw(){
+  const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const R=Math.min(W,H)/2-14,cx=W/2,cy=H/2;
+  const [ex,ey]=pol(1.01,30);
+  const wedge=`M0 0 L1.01 0 A1.01 1.01 0 0 1 ${ex.toFixed(4)} ${ey.toFixed(4)} Z`;
+  let uses='';
+  for(let i=0;i<6;i++)uses+=`<use href="#piece" transform="rotate(${i*60})"/><use href="#piece" transform="rotate(${i*60}) scale(1,-1)"/>`;
+  const tint=hot<0?'#2a2350':`color-mix(in srgb,${S[hot].c} 22%,#17142a)`;
+  ks.innerHTML=`<defs><clipPath id="wc"><path d="${wedge}"/></clipPath>
+  <radialGradient id="glow" cx=".38" cy=".32"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <g id="piece"><g clip-path="url(#wc)">${shapes()}</g></g></defs>
+  <circle cx="${cx}" cy="${cy}" r="${R+10}" fill="#17142a"/>
+  <g transform="translate(${cx} ${cy}) scale(${R})"><circle r="1" style="fill:${tint}"/><g class="disc">${uses}</g>
+  <circle r="1" fill="url(#glow)" pointer-events="none"/>
+  <circle r=".09" fill="#fff" pointer-events="none"/>
+  <circle r="1" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".008" pointer-events="none"/></g>`;
+}
+const ro=new ResizeObserver(draw);ro.observe(box);
+const setHot=k=>{if(hot!==k){hot=k;draw();}};
+$('#pieces').addEventListener('pointerover',e=>{const a=e.target.closest('[data-k]');if(a)setHot(+a.dataset.k);});
+$('#pieces').addEventListener('pointerleave',()=>setHot(-1));
+$('#pieces').addEventListener('focusin',e=>{const a=e.target.closest('[data-k]');if(a)setHot(+a.dataset.k);});
+$('#pieces').addEventListener('focusout',()=>setHot(-1));
+$('#turn').addEventListener('click',()=>{makePatterns();draw();});
+
+/* formulário */
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target,v=k=>f.elements[k].value.trim();
+  const miss=[['nome','seu nome'],['email','seu e-mail'],['assunto','um assunto'],['msg','uma descrição do projeto']].filter(([k])=>!v(k));
+  let m='';
+  if(miss.length)m='Falta preencher: '+miss.map(x=>x[1]).join(', ')+'.';
+  else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))m='Confira o e-mail informado.';
+  $('#err').textContent=m;
+  if(m){f.elements[(miss[0]||['email'])[0]].focus();return;}
+  $('#resumo').textContent=`Nome: ${v('nome')}\nE-mail: ${v('email')}\nEmpresa: ${v('empresa')||'-'}\nAssunto: ${v('assunto')}\n\n${v('msg')}`;
+  $('#ok').classList.add('on');
+});
+$('#copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('#resumo').textContent);$('#copy').textContent='Copiado';}
+  catch(_){$('#copy').textContent='Selecione o texto para copiar';}
+});
+
+route();
+}
+</script>
+</body>
+</html>

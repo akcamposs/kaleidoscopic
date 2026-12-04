@@ -1,0 +1,39 @@
+# Kaleidoscopic
+
+Site da Kaleidoscopic, agência de marketing e soluções empresariais. Mesma estrutura do site da Prisma Multisoluções, com nome e identidade próprios.
+
+## Estrutura
+
+Um único `index.html` (HTML, CSS e JavaScript, sem dependências) com cinco páginas:
+
+- **Início**: caleidoscópio ilustrado (cada solução é uma cor do padrão; o botão "Girar" sorteia um novo desenho), seis soluções e jornada integrada
+- **Soluções**: marketing, mídia, sites, marca, CRM e gestão
+- **Método**: diagnóstico, plano, execução e evolução, mais dúvidas frequentes
+- **A agência**: apresentação e perspectivas
+- **Contato**: formulário
+
+## Identidade visual
+
+A ideia é um caleidoscópio: peças simples que, espelhadas, formam um padrão único. O símbolo são seis losangos coloridos em volta de um centro branco; o nome é escrito em minúsculas.
+
+| Cor | Hex | Solução |
+| --- | --- | --- |
+| Cobalto | `#3D63F5` | Marketing |
+| Aqua Splash (Pantone 14-4812, cor do ano 2027) | `#85CED1` | Mídia |
+| Lima | `#8ACB45` | Sites |
+| Sol | `#FFC53D` | Branding |
+| Tangerina | `#FF7A45` | CRM |
+| Magenta | `#E5407E` | Gestão |
+| Tinta | `#17142A` | Texto e fundo do disco |
+| Noite | `#120F1F` | Fundo no modo escuro |
+
+Fontes: Unbounded (títulos) e DM Sans (texto), via Google Fonts.
+
+## Como ver
+
+Abra `index.html` no navegador. Para publicar, qualquer hospedagem estática serve (GitHub Pages, Netlify, Vercel).
+
+## Pendências
+
+- Trocar e-mail e telefone de exemplo pelos reais
+- Ligar o formulário a um serviço de envio (Formspree, Resend etc.)
