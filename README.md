@@ -35,5 +35,6 @@ Abra `index.html` no navegador. Para publicar, qualquer hospedagem estática ser
 
 ## Pendências
 
-- Trocar e-mail e telefone de exemplo pelos reais
+- Trocar o telefone de exemplo pelo real e criar a caixa contato@agenciakaleidoscopic.com
+- Registrar o domínio agenciakaleidoscopic.com e ligá-lo à hospedagem
 - Ligar o formulário a um serviço de envio (Formspree, Resend etc.)
