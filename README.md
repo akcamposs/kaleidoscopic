@@ -33,8 +33,9 @@ Fontes: Unbounded (títulos) e DM Sans (texto), via Google Fonts.
 
 Abra `index.html` no navegador. Para publicar, qualquer hospedagem estática serve (GitHub Pages, Netlify, Vercel).
 
-## Pendências
+## Contato e domínio
 
-- Criar a caixa contato@agenciakaleidoscopic.com e depois tirar o aviso sobre o e-mail da página de contato
-- Registrar o domínio agenciakaleidoscopic.com e ligá-lo à hospedagem
-- O formulário abre a mensagem pronta no WhatsApp (22) 99208-4754 ou no e-mail; trocar o número em `PHONE` e o e-mail em `MAIL`, no script, se mudarem
+- Domínio: agenciakaleidoscopic.com
+- E-mail: contato@agenciakaleidoscopic.com
+- WhatsApp: (22) 99208-4754
+- O formulário abre a mensagem pronta no WhatsApp ou no e-mail. Se o número ou o e-mail mudarem, troque `PHONE` e `MAIL` no script do `index.html`.
