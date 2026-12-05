@@ -47,4 +47,6 @@ Abra `index.html` no navegador. O site está publicado no Cloudflare Pages: o qu
 - Domínio: agenciakaleidoscopic.com
 - E-mail: contato@agenciakaleidoscopic.com
 - WhatsApp: (22) 99208-4754
+- Instagram: @agenciakaleidoscopic
+- Localização: Macaé (RJ), com atendimento online para qualquer cidade ou país
 - O formulário abre a mensagem pronta no WhatsApp ou no e-mail. Se o número ou o e-mail mudarem, troque `PHONE` e `MAIL` no script do `index.html`.
