@@ -4,13 +4,22 @@ Site da Kaleidoscopic, agência de marketing e soluções empresariais. Mesma es
 
 ## Estrutura
 
-Um `index.html` (HTML, CSS e JavaScript, sem dependências) e o símbolo em `logo.png`, com cinco páginas:
+Site estático, sem dependências nem etapa de build:
 
-- **Início**: caleidoscópio ilustrado (cada solução é uma cor do padrão; o botão "Girar" sorteia um novo desenho), seis soluções e jornada integrada
-- **Soluções**: marketing, mídia, sites, marca, CRM e gestão
-- **Método**: diagnóstico, plano, execução e evolução, mais dúvidas frequentes
-- **A agência**: apresentação e perspectivas
-- **Contato**: formulário
+| Arquivo | Conteúdo |
+| --- | --- |
+| `index.html` | Início: caleidoscópio, as seis soluções e um exemplo de projeto completo |
+| `solucoes.html` | Detalhes de cada solução (abre direto em uma com `solucoes.html#crm`, por exemplo) |
+| `metodo.html` | Etapas de trabalho e dúvidas frequentes |
+| `agencia.html` | Sobre a agência |
+| `contato.html` | Formulário que abre a mensagem no WhatsApp ou no e-mail (`contato.html?assunto=crm` já escolhe o assunto) |
+| `404.html` | Página de endereço não encontrado |
+| `style.css` | Estilos de todas as páginas |
+| `main.js` | Menu, abas, caleidoscópio e formulário |
+| `logo.png`, `og.png` | Símbolo e imagem de prévia ao compartilhar o link |
+| `sitemap.xml`, `robots.txt` | Para buscadores |
+
+Cabeçalho e rodapé se repetem em cada página: ao mudar um deles, mude em todas.
 
 ## Identidade visual
 
@@ -31,7 +40,7 @@ Fontes: Unbounded (títulos) e DM Sans (texto), via Google Fonts.
 
 ## Como ver
 
-Abra `index.html` no navegador. Para publicar, qualquer hospedagem estática serve (GitHub Pages, Netlify, Vercel).
+Abra `index.html` no navegador. O site está publicado no Cloudflare Pages: o que entra no branch `main` vai ao ar sozinho, e outros branches ganham um endereço de prévia.
 
 ## Contato e domínio
 
