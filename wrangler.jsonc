@@ -14,6 +14,9 @@
   "d1_databases": [{ "binding": "DB" }],
   // Importar o schema como texto
   "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+  // Prévias dos PRs (npx wrangler preview): sem banco nem variáveis, servem para ver as telas
+  // e o modo demonstração (?demo). O banco de verdade fica só na versão publicada.
+  "previews": {},
   // Mantém as variáveis criadas no painel (ADMIN_EMAILS, ACCESS_TEAM_DOMAIN, ACCESS_AUD)
   "keep_vars": true
 }
