@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lente, a área do cliente | Kaleidoscopic</title>
+  <meta name="description" content="Acompanhe o seu projeto com a Kaleidoscopic: etapa atual, pendências, aprovações, arquivos e resultados.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body class="portal">
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+<header>
+  <div class="bar">
+    <a class="logo" href="index.html" aria-label="Kaleidoscopic, página inicial">
+      <img src="logo.png" width="46" height="46" alt="">
+      kaleidoscopic
+    </a>
+    <button id="menu" class="btn ghost" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav class="main" id="nav" aria-label="Principal">
+      <a href="index.html">Voltar ao site</a>
+      <a href="https://wa.me/5522992084754" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      <button class="btn" id="sair" type="button" hidden>Sair</button>
+    </nav>
+  </div>
+</header>
+
+<p class="demo-bar" id="demo-bar" hidden></p>
+
+<main id="conteudo">
+  <!-- Entrada -->
+  <section class="band wrap gate" id="v-login" hidden>
+    <div class="gate-copy">
+      <span class="kicker">Lente · área do cliente</span>
+      <h1>Seu projeto, visto de perto.</h1>
+      <p class="lede">Aqui você acompanha cada etapa com a Kaleidoscopic sem precisar mandar mensagem e esperar resposta: o que já foi feito, o que vem agora, o que está com você e o que está com a gente.</p>
+      <ul class="gate-list">
+        <li style="--c:var(--cobalt)"><i></i>Etapa atual do projeto, atualizada na hora</li>
+        <li style="--c:var(--sun)"><i></i>Pendências e aprovações com um clique</li>
+        <li style="--c:var(--mag)"><i></i>Arquivos, entregas e relatórios num só lugar</li>
+      </ul>
+    </div>
+    <form class="gate-card" id="login" novalidate>
+      <h2>Entrar</h2>
+      <p class="note-strong">Use o e-mail cadastrado com a Kaleidoscopic. Enviamos um código de acesso para ele, sem senha para decorar.</p>
+      <label for="l-email" id="l-email-wrap">Seu e-mail<input id="l-email" type="email" autocomplete="email" required placeholder="voce@empresa.com"></label>
+      <p class="err" id="l-err" role="alert"></p>
+      <button class="btn" type="submit" id="l-btn">Entrar com meu e-mail</button>
+    </form>
+  </section>
+
+  <!-- API ainda não ligada -->
+  <section class="band wrap gate" id="v-off" hidden>
+    <div class="gate-copy">
+      <h1>Estamos preparando a sua lente.</h1>
+      <p class="lede">A área do cliente está quase pronta. Enquanto isso, fale com a gente pelo WhatsApp.</p>
+      <div class="send"><a class="btn wa" href="https://wa.me/5522992084754" target="_blank" rel="noopener">Chamar no WhatsApp</a><a class="btn ghost" href="cliente.html?demo">Ver uma demonstração</a></div>
+    </div>
+  </section>
+
+  <!-- Carregando -->
+  <section class="band wrap loading" id="v-loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Abrindo a sua lente…</p>
+  </section>
+
+  <!-- Sem projeto -->
+  <section class="band wrap gate" id="v-empty" hidden>
+    <div class="gate-copy">
+      <h1>Quase lá.</h1>
+      <p class="lede">Você entrou como <b id="e-email"></b>, mas ainda não encontramos um projeto ligado a este e-mail.</p>
+      <p class="lede">Se você usa outro e-mail com a gente, saia e entre com ele. Se preferir, chame a Ana no WhatsApp que ela libera o seu acesso.</p>
+      <div class="send"><a class="btn wa" href="https://wa.me/5522992084754" target="_blank" rel="noopener">Chamar no WhatsApp</a><button class="btn ghost" type="button" id="e-sair">Entrar com outro e-mail</button></div>
+    </div>
+  </section>
+
+  <!-- Painel do cliente -->
+  <div id="v-app" hidden>
+    <section class="band wrap hello">
+      <div>
+        <span class="kicker" id="a-kicker"></span>
+        <h1 id="a-title"></h1>
+        <p class="lede" id="a-sub"></p>
+        <label class="pick" id="a-pick-wrap" hidden>Projeto<select id="a-pick"></select></label>
+        <blockquote class="recado" id="a-recado" hidden></blockquote>
+        <div class="ball" id="a-ball"></div>
+      </div>
+      <figure class="rosette">
+        <svg id="rosette" viewBox="-110 -110 220 220" role="img" aria-labelledby="ros-t"><title id="ros-t">Andamento do projeto</title></svg>
+        <figcaption id="ros-cap"></figcaption>
+      </figure>
+    </section>
+
+    <section class="band wrap journey-list" aria-labelledby="j-h">
+      <h2 id="j-h" class="sr">Etapas do projeto</h2>
+      <ol id="journey"></ol>
+    </section>
+
+    <section class="band wrap grid2">
+      <article class="box" id="b-pend" style="--c:var(--tang)">
+        <header><h2>Com você</h2><span class="count" id="c-pend"></span></header>
+        <p class="hint">O que a gente precisa de você para seguir. Marque quando terminar.</p>
+        <ul class="items" id="pend"></ul>
+      </article>
+      <article class="box" id="b-aprov" style="--c:var(--mag)">
+        <header><h2>Para aprovar</h2><span class="count" id="c-aprov"></span></header>
+        <p class="hint">Veja, comente e aprove aqui mesmo.</p>
+        <div id="aprov" class="aprovs"></div>
+      </article>
+    </section>
+
+    <section class="band wrap grid2">
+      <article class="box" style="--c:var(--cobalt)">
+        <header><h2>Com a Kaleidoscopic</h2><span class="count" id="c-ag"></span></header>
+        <p class="hint">O que estamos fazendo agora e o que vem a seguir.</p>
+        <ul class="items" id="ag"></ul>
+      </article>
+      <article class="box" style="--c:var(--lime)">
+        <header><h2>Relatório do mês</h2></header>
+        <div id="rel"></div>
+      </article>
+    </section>
+
+    <section class="band wrap grid2">
+      <article class="box" style="--c:var(--sun)">
+        <header><h2>Arquivos e entregas</h2><span class="count" id="c-arq"></span></header>
+        <ul class="files" id="arq"></ul>
+      </article>
+      <article class="box" style="--c:var(--aqua)">
+        <header><h2>Novidades</h2></header>
+        <form id="recado-form" class="talk">
+          <label for="r-text" class="sr">Mandar um recado</label>
+          <textarea id="r-text" rows="2" placeholder="Quer avisar algo ou tirar uma dúvida? Escreva aqui."></textarea>
+          <button class="btn" type="submit">Enviar recado</button>
+        </form>
+        <ol class="feed" id="feed"></ol>
+      </article>
+    </section>
+  </div>
+</main>
+
+<div class="stripe" aria-hidden="true"></div>
+<footer class="band slim">
+  <div class="wrap fine"><span>© 2026 Kaleidoscopic · Lente, a área do cliente</span><a href="mailto:contato@agenciakaleidoscopic.com">contato@agenciakaleidoscopic.com</a></div>
+</footer>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="portal-core.js"></script>
+<script src="main.js"></script>
+<script src="cliente.js"></script>
+</body>
+</html>

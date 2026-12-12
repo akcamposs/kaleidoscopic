@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM | Kaleidoscopic</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="crm.css">
+</head>
+<body class="portal crm">
+<header>
+  <div class="bar">
+    <a class="logo" href="index.html" aria-label="Kaleidoscopic, página inicial"><img src="logo.png" width="40" height="40" alt="">kaleidoscopic <span class="tagk">CRM</span></a>
+    <nav class="views" id="views" aria-label="Telas" hidden>
+      <a href="#quadro" data-v="quadro">Quadro</a>
+      <a href="#agenda" data-v="agenda">Agenda</a>
+      <a href="#mensagens" data-v="mensagens">Mensagens</a>
+    </nav>
+    <div class="acts" id="acts" hidden>
+      <button class="btn" id="add" type="button">+ Novo contato</button>
+      <button class="btn ghost" id="sair" type="button">Sair</button>
+    </div>
+  </div>
+</header>
+<p class="demo-bar" id="demo-bar" hidden></p>
+
+<main id="conteudo">
+  <section class="band wrap gate" id="v-login" hidden>
+    <div class="gate-copy">
+      <span class="kicker">CRM da agência</span>
+      <h1>Cada contato com um próximo passo.</h1>
+      <p class="lede">Mova o cartão de etapa e o cliente vê a mudança na área dele na mesma hora.</p>
+    </div>
+    <form class="gate-card" id="login" novalidate>
+      <h2>Entrar</h2>
+      <label for="l-email" id="l-email-wrap">Seu e-mail<input id="l-email" type="email" autocomplete="email" required></label>
+      <button class="btn" type="submit" id="l-btn">Entrar com meu e-mail</button>
+    </form>
+  </section>
+
+  <section class="band wrap gate" id="v-off" hidden>
+    <div class="gate-copy">
+      <h1>O banco ainda não está ligado.</h1>
+      <p class="lede">A API do site respondeu com o código <b id="o-code"></b>. Siga o passo a passo do <code>README.md</code> (seção Área do cliente) para criar o banco D1 e o login no Cloudflare.</p>
+      <div class="send"><a class="btn" href="crm.html?demo">Abrir a demonstração</a></div>
+    </div>
+  </section>
+
+  <section class="band wrap loading" id="v-loading"><div class="spinner" aria-hidden="true"></div><p>Carregando o CRM…</p></section>
+
+  <section class="band wrap gate" id="v-denied" hidden>
+    <div class="gate-copy">
+      <h1>Falta um passo.</h1>
+      <p class="lede">Você entrou como <b id="d-email"></b>, mas este e-mail ainda não é administrador do CRM.</p>
+      <p class="lede">No Cloudflare, abra Workers &amp; Pages &gt; kaleidoscopic &gt; Settings &gt; Variables and Secrets, inclua este e-mail na variável <code>ADMIN_EMAILS</code>, salve e recarregue esta página.</p>
+      <div class="send"><button class="btn ghost" type="button" id="d-sair">Entrar com outro e-mail</button></div>
+    </div>
+  </section>
+
+  <div id="v-app" hidden>
+    <div class="crm-wrap">
+      <div class="kpis" id="kpis"></div>
+      <p class="status" id="status" hidden></p>
+
+      <div class="view" id="v-quadro">
+        <div class="tools">
+          <input id="q" type="search" placeholder="Buscar por nome, empresa, nicho ou dor" aria-label="Buscar contatos">
+          <select id="fo" aria-label="Filtrar por origem"><option value="">Todas as origens</option></select>
+        </div>
+        <div id="board" aria-label="Funil de vendas"></div>
+      </div>
+      <div class="view" id="v-agenda" hidden><div class="ag" id="agenda"></div></div>
+      <div class="view" id="v-mensagens" hidden>
+        <p class="intro">Mensagens prontas para cada etapa. Edite à vontade: o texto fica salvo. Ao abrir um contato, <code>{nome}</code>, <code>{empresa}</code>, <code>{dor}</code> e <code>{origem}</code> são preenchidos sozinhos.</p>
+        <div id="lib" class="lib"></div>
+      </div>
+
+      <footer class="crm-foot">
+        <span>Rotina: todo contato novo entra no mesmo dia, todo cartão tem próximo passo com data, revisão de 15 minutos toda segunda.</span>
+        <span class="send"><button class="btn ghost" id="imp" type="button">Importar contatos</button><button class="btn ghost" id="csv" type="button">Copiar como planilha</button></span>
+      </footer>
+    </div>
+  </div>
+</main>
+<div class="stripe" aria-hidden="true"></div>
+
+<!-- Contato -->
+<dialog id="dlg" aria-labelledby="d-title">
+  <div class="dh"><h2 id="d-title">Novo contato</h2><span class="portal-pill" id="d-pill" hidden>Área do cliente ligada</span><button type="button" class="x" id="d-close" aria-label="Fechar">×</button></div>
+  <div class="dtabs" role="tablist" aria-label="Seções do contato">
+    <button role="tab" id="t-contato" aria-controls="form" aria-selected="true" type="button">Contato e venda</button>
+    <button role="tab" id="t-area" aria-controls="p-area" aria-selected="false" type="button">Área do cliente <span class="badge" id="t-badge" hidden></span></button>
+  </div>
+
+  <form id="form" class="plain db" role="tabpanel" aria-labelledby="t-contato">
+    <div class="grid">
+      <label>Nome<input id="f-nome" required autocomplete="off"></label>
+      <label>Empresa<input id="f-empresa" autocomplete="off"></label>
+      <label>WhatsApp<input id="f-whats" inputmode="tel" placeholder="(22) 90000-0000" autocomplete="off"></label>
+      <label>Instagram<input id="f-insta" placeholder="@perfil" autocomplete="off"></label>
+      <label>Nicho<input id="f-nicho" list="nichos" autocomplete="off"></label>
+      <label>De onde veio<select id="f-origem"></select></label>
+      <label>Etapa<select id="f-etapa"></select></label>
+      <label id="l-fase">Fase do projeto<select id="f-fase"></select></label>
+      <label>Pacote de interesse<select id="f-pacote"></select></label>
+      <label>Valor estimado (R$)<input id="f-valor" type="number" min="0" step="50" inputmode="decimal"></label>
+      <label>Cobrança<select id="f-tipo"><option value="mensal">Mensal (recorrente)</option><option value="projeto">Projeto (valor único)</option></select></label>
+      <label class="full">Dor principal<textarea id="f-dor" placeholder="O que trava o crescimento hoje, nas palavras do cliente"></textarea></label>
+      <fieldset class="full"><legend>Frentes de interesse</legend><div class="chips" id="f-serv"></div></fieldset>
+      <label>Próximo passo<input id="f-prox" placeholder="Ex.: enviar proposta" autocomplete="off"></label>
+      <label>Data do próximo passo<input id="f-data" type="date"></label>
+      <label class="full" id="l-motivo">Motivo da perda<select id="f-motivo"></select></label>
+    </div>
+    <datalist id="nichos"><option>Óleo e gás (B2B)</option><option>Distribuição B2B</option><option>Clínica e saúde</option><option>Imobiliária</option><option>Escola e educação</option><option>Varejo</option><option>Alimentação</option><option>Serviços profissionais</option></datalist>
+
+    <section class="dsec" id="msgsec">
+      <h3>Mensagem para esta etapa</h3>
+      <div class="msgtabs" id="m-tabs"></div>
+      <textarea id="m-text" aria-label="Mensagem de WhatsApp"></textarea>
+      <div class="send"><button type="button" class="btn ghost" id="m-copy">Copiar</button><a class="btn wa" id="m-wa" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a><span class="note" id="m-num"></span></div>
+    </section>
+
+    <section class="dsec" id="histsec">
+      <h3>Histórico interno</h3>
+      <div class="inline"><input id="h-text" placeholder="Anotar algo sobre a conversa (o cliente não vê)"><button type="button" class="btn ghost" id="h-add">Anotar</button></div>
+      <ul class="hist" id="hist"></ul>
+    </section>
+
+    <div class="dfoot">
+      <button type="button" class="btn ghost dan" id="d-del">Excluir</button>
+      <span class="send"><button type="button" class="btn ghost" id="d-cancel">Cancelar</button><button type="submit" class="btn">Salvar</button></span>
+    </div>
+  </form>
+
+  <div class="db" id="p-area" role="tabpanel" aria-labelledby="t-area" hidden></div>
+</dialog>
+
+<!-- Perdido -->
+<dialog id="lost" aria-labelledby="lo-title" class="small">
+  <form id="lform" class="plain">
+    <div class="dh" style="--c:#6b6880;--t:#fff"><h2 id="lo-title">Por que perdemos?</h2></div>
+    <div class="db">
+      <p>Registrar o motivo ajuda a ajustar a oferta e o discurso.</p>
+      <div class="chips" id="l-chips"></div>
+      <div class="send end"><button type="button" class="btn ghost" id="l-cancel">Cancelar</button><button type="submit" class="btn">Mover para Perdido</button></div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Importar -->
+<dialog id="impd" aria-labelledby="i-title" class="small">
+  <form id="iform" class="plain">
+    <div class="dh"><h2 id="i-title">Importar contatos</h2></div>
+    <div class="db">
+      <p>Cole a lista de contatos exportada do CRM antigo (formato JSON). Contatos com o mesmo id são atualizados, os outros são criados.</p>
+      <textarea id="i-text" rows="8" aria-label="Contatos em JSON" placeholder='[{"nome":"...","empresa":"...","etapa":"proposta"}]'></textarea>
+      <p class="err" id="i-err" role="alert"></p>
+      <div class="send end"><button type="button" class="btn ghost" id="i-cancel">Cancelar</button><button type="submit" class="btn">Importar</button></div>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="portal-core.js"></script>
+<script src="crm-mensagens.js"></script>
+<script src="crm.js"></script>
+</body>
+</html>
