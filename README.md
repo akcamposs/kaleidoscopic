@@ -18,6 +18,11 @@ Site estático, sem dependências nem etapa de build:
 | `main.js` | Menu, abas, caleidoscópio e formulário |
 | `logo.png`, `og.png` | Símbolo e imagem de prévia ao compartilhar o link |
 | `sitemap.xml`, `robots.txt` | Para buscadores |
+| `cliente.html`, `cliente.js` | Lente, a área do cliente: cada cliente acompanha o próprio projeto |
+| `crm.html`, `crm.js`, `crm.css`, `crm-mensagens.js` | CRM da agência, ligado à área do cliente |
+| `portal-core.js`, `portal.css` | Base comum das duas páginas (dados, login, etapas, modo demonstração) |
+| `functions/api/[[path]].js` | API do site (Cloudflare Pages Functions) |
+| `db/schema.sql` | Tabelas do banco D1 |
 
 Cabeçalho e rodapé se repetem em cada página: ao mudar um deles, mude em todas.
 
@@ -40,7 +45,7 @@ Fontes: Unbounded (títulos) e DM Sans (texto), via Google Fonts.
 
 ## Como ver
 
-Abra `index.html` no navegador. O site está publicado no Cloudflare Pages: o que entra no branch `main` vai ao ar sozinho, e outros branches ganham um endereço de prévia.
+Abra `index.html` no navegador (a área do cliente e o CRM abrem em modo demonstração com `cliente.html?demo` e `crm.html?demo`). O site está publicado no Cloudflare Pages: o que entra no branch `main` vai ao ar sozinho, e outros branches ganham um endereço de prévia.
 
 ## Contato e domínio
 
@@ -50,3 +55,39 @@ Abra `index.html` no navegador. O site está publicado no Cloudflare Pages: o qu
 - Instagram: @agenciakaleidoscopic
 - Localização: Macaé (RJ), com atendimento online para qualquer cidade ou país
 - O formulário abre a mensagem pronta no WhatsApp ou no e-mail. Se o número ou o e-mail mudarem, troque `PHONE` e `MAIL` no script do `index.html`.
+
+## Área do cliente e CRM
+
+O cliente entra em `/cliente` com o próprio e-mail e vê só o projeto dele: a etapa atual (num caleidoscópio que vai se completando), o que está com ele, o que está com a agência, peças para aprovar, arquivos, relatório do mês e novidades. A agência usa o CRM em `/crm`: quando move o cartão de etapa, ou troca a fase do projeto (os losangos no cartão), o cliente vê a mudança na área dele e recebe uma novidade automática.
+
+Como funciona por trás, tudo no Cloudflare:
+
+- **Banco D1** guarda contatos, tarefas, aprovações, arquivos, relatórios e novidades.
+- **Cloudflare Access** confere o e-mail da pessoa com um código de 6 dígitos (grátis até 50 pessoas). Ele protege só o endereço `/api`; as páginas continuam com a cara da Kaleidoscopic.
+- **A API** (`functions/api`) confere esse login: e-mails em `ADMIN_EMAILS` mexem em tudo; os outros só leem o projeto da empresa em que foram cadastrados, e só quando a área do cliente dessa empresa está ligada. Valor, dor e histórico interno nunca chegam ao cliente.
+- A tela do cliente confere novidades a cada 20 segundos e sempre que ele volta para a aba.
+
+### Ligar pela primeira vez (uma vez só)
+
+1. **Banco.** No painel do Cloudflare, abra Storage & Databases > D1 > Create database, com o nome `kaleidoscopic`. Na aba Console, cole todo o `db/schema.sql` e execute.
+2. **Ligar o banco ao site.** Em Workers & Pages > projeto do site > Settings > Bindings > Add > D1 database: nome da variável `DB`, banco `kaleidoscopic`.
+3. **Login por código no e-mail.** Abra Zero Trust no painel (escolha um nome de equipe, por exemplo `kaleidoscopic`, e o plano Free). Em Access > Applications > Add an application > Self-hosted:
+   - Nome: `Kaleidoscopic`; domínio `agenciakaleidoscopic.com`, caminho `api`.
+   - Política: Allow, incluir **Everyone** (quem entra no CRM ou em cada empresa é decidido pela API).
+   - Duração da sessão: 1 mês.
+   - Depois de salvar, copie o **Application Audience (AUD) Tag** na tela da aplicação.
+   - O método One-time PIN já vem ligado em Settings > Authentication. Em Settings > Custom Pages dá para colocar a logo e as cores da Kaleidoscopic na tela do código.
+4. **Variáveis.** Em Workers & Pages > projeto do site > Settings > Variables and Secrets, crie:
+   - `ADMIN_EMAILS`: o seu e-mail (vários separados por vírgula)
+   - `ACCESS_TEAM_DOMAIN`: `kaleidoscopic.cloudflareaccess.com` (o nome da equipe do passo 3)
+   - `ACCESS_AUD`: o código copiado no passo 3
+5. Publique de novo (Deployments > Retry deployment), abra `/crm`, toque em **Entrar com meu e-mail** e digite o código que chegar.
+6. Use **Importar contatos** para trazer os contatos do CRM antigo.
+
+### Dar acesso a um cliente
+
+No CRM, abra o cartão do cliente > aba **Área do cliente**: ligue a área, adicione o e-mail dele e toque em **Mandar convite no WhatsApp**. Ali também ficam pendências, peças para aprovar, arquivos, relatórios, o recado do topo e as respostas do cliente.
+
+### Testar no computador
+
+`npx wrangler pages dev .` com um `wrangler.toml` local que ligue o D1 como `DB` e defina `ADMIN_EMAILS` e `DEV_EMAIL`. `DEV_EMAIL` faz a API aceitar esse e-mail sem login, e só vale em `localhost`; nunca crie essa variável no Cloudflare.
