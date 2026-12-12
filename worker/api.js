@@ -1,4 +1,4 @@
-// Kaleidoscopic: API da Área do Cliente e do CRM (Cloudflare Pages Functions + D1).
+// Kaleidoscopic: API da Área do Cliente e do CRM (Cloudflare Worker + D1).
 //
 // Quem é quem: o Cloudflare Access protege /api/* e confirma o e-mail da pessoa com um
 // código enviado por e-mail. Aqui conferimos a assinatura desse login e decidimos o acesso:
@@ -7,11 +7,13 @@
 //     (e com a área do cliente ligada) e só fazem três ações: concluir pendência,
 //     responder aprovação e mandar recado.
 //
-// Variáveis do projeto no Cloudflare Pages (Settings > Variables and Secrets / Bindings):
-//   DB                  ligação (binding) com o banco D1
+// Configuração (Workers & Pages > kaleidoscopic > Settings > Variables and Secrets):
+//   DB                  banco D1, criado sozinho no primeiro deploy (wrangler.jsonc)
 //   ADMIN_EMAILS        e-mails da agência, separados por vírgula
 //   ACCESS_TEAM_DOMAIN  ex.: kaleidoscopic.cloudflareaccess.com
 //   ACCESS_AUD          "Application Audience (AUD) Tag" da aplicação no Access
+
+import SCHEMA from '../db/schema.sql';
 
 const TABLES = {
   empresas: ['id', 'nome', 'empresa', 'whatsapp', 'instagram', 'nicho', 'origem', 'etapa', 'fase', 'pacote', 'valor', 'tipo', 'dor', 'servicos', 'proximo', 'data', 'motivo', 'historico', 'recado', 'portal', 'criado', 'atualizado'],
@@ -172,10 +174,20 @@ const RPC = {
   },
 };
 
+// ---------- tabelas: criadas sozinhas na primeira chamada (db/schema.sql) ----------
+let ready = null;
+function ensureSchema(db) {
+  if (!ready) {
+    const statements = SCHEMA.replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean);
+    ready = db.batch(statements.map((s) => db.prepare(s))).catch((e) => { ready = null; throw e; });
+  }
+  return ready;
+}
+
 // ---------- rotas ----------
-export async function onRequest({ request, env, params }) {
+export async function handleApi(request, env) {
   const url = new URL(request.url);
-  const path = [].concat(params.path || []);
+  const path = url.pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
   const method = request.method;
 
   // /api/entrar?volta=/cliente : passa pelo login do Access e volta para a página
@@ -191,6 +203,7 @@ export async function onRequest({ request, env, params }) {
   const db = env.DB;
 
   try {
+    await ensureSchema(db);
     if (path[0] === 'eu') return json({ email, admin });
 
     if (path[0] === 'rpc' && method === 'POST') {

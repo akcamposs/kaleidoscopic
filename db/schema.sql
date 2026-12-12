@@ -1,5 +1,5 @@
 -- Kaleidoscopic: banco D1 (Cloudflare) da Área do Cliente e do CRM.
--- Rode uma vez no painel: Workers & Pages > D1 > kaleidoscopic > Console, colando este arquivo inteiro.
+-- O Worker (worker/api.js) roda este arquivo sozinho na primeira chamada à API: não precisa executar à mão.
 -- Datas em texto ISO; listas (servicos, historico) em JSON.
 
 CREATE TABLE IF NOT EXISTS empresas (

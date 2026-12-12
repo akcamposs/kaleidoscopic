@@ -1,0 +1,19 @@
+// Kaleidoscopic: configuração do Worker que publica o site no Cloudflare.
+// O site continua estático; só /api roda código (worker/).
+{
+  "name": "kaleidoscopic",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  // O banco é criado sozinho no primeiro deploy, e as tabelas na primeira chamada à API.
+  "d1_databases": [{ "binding": "DB" }],
+  // Importar o schema como texto
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+  // Mantém as variáveis criadas no painel (ADMIN_EMAILS, ACCESS_TEAM_DOMAIN, ACCESS_AUD)
+  "keep_vars": true
+}
