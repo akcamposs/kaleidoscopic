@@ -16,7 +16,7 @@
   if (demo) {
     const bar = $('#demo-bar');
     bar.hidden = false;
-    bar.innerHTML = `Demonstração com dados de exemplo: o banco de dados ainda não foi ligado. Entre com <b>${esc(K.DEMO_CLIENT)}</b> para ver como o cliente enxerga, e mude a etapa no <a href="crm.html?demo">CRM de demonstração</a> para ver a atualização automática. <button type="button" id="demo-reset">Restaurar exemplo</button>`;
+    bar.innerHTML = `Demonstração com dados de exemplo, salvos só neste navegador. Entre com <b>${esc(K.DEMO_CLIENT)}</b> para ver como o cliente enxerga, e mude a etapa no <a href="crm.html?demo">CRM de demonstração</a> para ver a atualização automática. <button type="button" id="demo-reset">Restaurar exemplo</button>`;
     $('#l-email').value = K.DEMO_CLIENT;
     bar.addEventListener('click', (e) => { if (e.target.id === 'demo-reset') { sb.resetDemo(); load(); toast('Exemplo restaurado.'); } });
   }
