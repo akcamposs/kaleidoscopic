@@ -1,6 +1,6 @@
 # Kaleidoscopic
 
-Site da Kaleidoscopic, agência de marketing e soluções empresariais. Mesma estrutura do site da Prisma Multisoluções, com nome e identidade próprios.
+Site da Kaleidoscopic, agência de marketing e soluções empresariais.
 
 ## Estrutura
 
