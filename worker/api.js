@@ -38,42 +38,53 @@ const fail = (status, message) => json({ error: message }, status);
 
 // ---------- login (Cloudflare Access) ----------
 const b64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
-let certCache = { at: 0, keys: [] };
+const certCache = new Map();
 async function accessKeys(team) {
-  if (Date.now() - certCache.at < 3600e3 && certCache.keys.length) return certCache.keys;
+  const c = certCache.get(team);
+  if (c && Date.now() - c.at < 3600e3 && c.keys.length) return c.keys;
   const res = await fetch(`https://${team}/cdn-cgi/access/certs`);
   const body = await res.json();
-  certCache = { at: Date.now(), keys: body.keys || [] };
-  return certCache.keys;
+  certCache.set(team, { at: Date.now(), keys: body.keys || [] });
+  return body.keys || [];
 }
 function cookie(request, name) {
   const m = (request.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
   return m ? m[1] : null;
 }
+const clean = (v) => String(v || '').trim();
+// ACCESS_TEAM_DOMAIN aceita um ou mais endereços separados por vírgula (ex.: o nome da equipe e o nome antigo).
+const teamsOf = (env) => clean(env.ACCESS_TEAM_DOMAIN).split(/[,\s]+/).map((t) => t.replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase()).filter(Boolean);
+// Devolve { email } ou { motivo } (o motivo ajuda a achar o problema de configuração, sem expor nada secreto).
 async function whoIs(request, env) {
   const url = new URL(request.url);
-  // Só para testar no computador (wrangler pages dev). Nunca vale no endereço publicado.
-  if (env.DEV_EMAIL && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')) return String(request.headers.get('x-dev-email') || env.DEV_EMAIL).toLowerCase();
+  // Só para testar no computador (wrangler dev). Nunca vale no endereço publicado.
+  if (env.DEV_EMAIL && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')) return { email: String(request.headers.get('x-dev-email') || env.DEV_EMAIL).toLowerCase() };
   const token = request.headers.get('cf-access-jwt-assertion') || cookie(request, 'CF_Authorization');
-  if (!token || !env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD) return null;
-  const team = String(env.ACCESS_TEAM_DOMAIN).replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  if (!token) return { motivo: 'sem login do Access nesta chamada' };
+  const teams = teamsOf(env), audTag = clean(env.ACCESS_AUD);
+  if (!teams.length || !audTag) return { motivo: 'faltam as variáveis ACCESS_TEAM_DOMAIN ou ACCESS_AUD' };
   const [h, p, s] = token.split('.');
-  if (!h || !p || !s) return null;
+  if (!h || !p || !s) return { motivo: 'login em formato inesperado' };
   try {
     const header = JSON.parse(new TextDecoder().decode(b64url(h)));
     const payload = JSON.parse(new TextDecoder().decode(b64url(p)));
-    const jwk = (await accessKeys(team)).find((k) => k.kid === header.kid);
-    if (!jwk || header.alg !== 'RS256') return null;
+    const iss = String(payload.iss || '').replace(/^https:\/\//, '').replace(/\/$/, '').toLowerCase();
+    if (!teams.includes(iss)) return { motivo: `equipe do login (${iss}) diferente de ACCESS_TEAM_DOMAIN` };
+    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+    if (!aud.includes(audTag)) return { motivo: 'ACCESS_AUD diferente da etiqueta da aplicação' };
+    if (payload.exp * 1000 < Date.now()) return { motivo: 'login expirado' };
+    const jwk = (await accessKeys(iss)).find((k) => k.kid === header.kid);
+    if (!jwk || header.alg !== 'RS256') return { motivo: 'chave do login não encontrada' };
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
     const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(s), new TextEncoder().encode(h + '.' + p));
-    const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-    if (!ok || !aud.includes(env.ACCESS_AUD) || payload.exp * 1000 < Date.now() || payload.iss !== `https://${team}`) return null;
-    return String(payload.email || '').toLowerCase() || null;
-  } catch (_) {
-    return null;
+    if (!ok) return { motivo: 'assinatura do login inválida' };
+    const email = String(payload.email || '').toLowerCase();
+    return email ? { email } : { motivo: 'login sem e-mail' };
+  } catch (e) {
+    return { motivo: 'erro ao conferir o login: ' + (e && e.message) };
   }
 }
-const isAdmin = (email, env) => String(env.ADMIN_EMAILS || '').toLowerCase().split(/[,\s]+/).filter(Boolean).includes(email);
+const isAdmin = (email, env) => clean(env.ADMIN_EMAILS).toLowerCase().split(/[,\s]+/).filter(Boolean).includes(email);
 
 // ---------- banco ----------
 function toRow(table, obj) {
@@ -196,8 +207,9 @@ export async function handleApi(request, env) {
     return Response.redirect(new URL(back.startsWith('/') && !back.startsWith('//') ? back : '/cliente', url.origin).href, 302);
   }
 
-  const email = await whoIs(request, env);
-  if (!email) return fail(401, 'entre para continuar');
+  const who = await whoIs(request, env);
+  const email = who.email;
+  if (!email) return json({ error: 'entre para continuar', motivo: who.motivo }, 401);
   if (!env.DB) return fail(503, 'banco não configurado');
   const admin = isAdmin(email, env);
   const db = env.DB;

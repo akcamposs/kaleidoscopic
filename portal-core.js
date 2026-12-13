@@ -224,14 +224,28 @@ window.K = (() => {
     };
   }
 
-  // ---------- a API de verdade (functions/api) ----------
+  // Quando a pessoa já passou pelo código do e-mail e mesmo assim volta para "Entrar",
+  // mostra o motivo embaixo do botão (ajuda a achar erro de configuração).
+  function loginHint(motivo) {
+    const form = document.getElementById('login');
+    if (!form || !motivo || /sem login do Access/.test(motivo)) return;
+    let el = document.getElementById('login-motivo');
+    if (!el) { el = document.createElement('p'); el.id = 'login-motivo'; el.className = 'login-motivo'; form.appendChild(el); }
+    el.textContent = 'Não consegui confirmar seu login: ' + motivo + '.';
+  }
+
+  // ---------- a API de verdade (worker/api.js) ----------
   function apiClient() {
     async function call(method, path, body) {
       let res;
       try {
         res = await fetch('/api/' + path, { method, credentials: 'same-origin', redirect: 'manual', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
       } catch (_) { return { data: null, error: { message: 'sem conexão', status: 0 } }; }
-      if (res.type === 'opaqueredirect' || res.status === 401) return { data: null, error: { message: 'entre para continuar', status: 401 } };
+      if (res.type === 'opaqueredirect' || res.status === 401) {
+        const why = res.status === 401 ? await res.json().catch(() => null) : null;
+        loginHint(why && why.motivo);
+        return { data: null, error: { message: 'entre para continuar', status: 401 } };
+      }
       const out = await res.json().catch(() => null);
       if (!res.ok) return { data: null, error: { message: (out && out.error) || 'erro', status: res.status } };
       return { data: out, error: null };
