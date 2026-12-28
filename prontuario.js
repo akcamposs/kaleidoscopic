@@ -10,7 +10,7 @@ window.K_PRONT = (() => {
     'Quem compra de você, e em que momento?',
     'Por que escolhem você, e não o concorrente?',
     'O que a pessoa faz quando se interessa?',
-    'O que acontece depois que a pessoa chama?',
+    'O que acontece depois que a pessoa entra em contato?',
     'Em que ponto as vendas se perdem?',
     'O que você já tentou, e o que aprendeu?',
   ];
