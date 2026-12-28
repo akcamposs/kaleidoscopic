@@ -20,6 +20,7 @@ Site estático, sem dependências nem etapa de build:
 | `sitemap.xml`, `robots.txt` | Para buscadores |
 | `cliente.html`, `cliente.js` | Lente, a área do cliente: cada cliente acompanha o próprio projeto |
 | `crm.html`, `crm.js`, `crm.css`, `crm-mensagens.js` | CRM da agência, ligado à área do cliente |
+| `prontuario.js`, `crm-prontuario.js` | Prontuário do cliente: o primeiro é comum ao CRM e à área do cliente, o segundo é a aba do CRM |
 | `portal-core.js`, `portal.css` | Base comum das duas páginas (dados, login, etapas, modo demonstração) |
 | `worker/` | API do site em `/api` (o resto do site continua estático) |
 | `db/schema.sql` | Tabelas do banco D1, criadas sozinhas na primeira chamada à API |
@@ -63,9 +64,9 @@ O cliente entra em `/cliente` com o próprio e-mail e vê só o projeto dele: a 
 
 Como funciona por trás, tudo no Cloudflare:
 
-- **Banco D1** guarda contatos, tarefas, aprovações, arquivos, relatórios e novidades. Ele é criado sozinho no deploy (ligação `DB` no `wrangler.jsonc`) e as tabelas são criadas na primeira chamada à API.
+- **Banco D1** guarda contatos, prontuários, tarefas, aprovações, arquivos, relatórios e novidades. Ele é criado sozinho no deploy (ligação `DB` no `wrangler.jsonc`) e as tabelas são criadas na primeira chamada à API.
 - **Cloudflare Access** confere o e-mail da pessoa com um código de 6 dígitos (grátis até 50 pessoas). Ele protege só o endereço `/api`; as páginas continuam com a cara da Kaleidoscopic.
-- **A API** (`worker/api.js`) confere esse login: e-mails em `ADMIN_EMAILS` mexem em tudo; os outros só leem o projeto da empresa em que foram cadastrados, e só quando a área do cliente dessa empresa está ligada. Valor, dor e histórico interno nunca chegam ao cliente.
+- **A API** (`worker/api.js`) confere esse login: e-mails em `ADMIN_EMAILS` mexem em tudo; os outros só leem o projeto da empresa em que foram cadastrados, e só quando a área do cliente dessa empresa está ligada. Valor, dor, histórico interno e o rascunho do prontuário nunca chegam ao cliente.
 - A tela do cliente confere novidades a cada 20 segundos e sempre que ele volta para a aba.
 
 ### Ligar pela primeira vez (uma vez só)
@@ -86,6 +87,15 @@ Como funciona por trás, tudo no Cloudflare:
 ### Dar acesso a um cliente
 
 No CRM, abra o cartão do cliente > aba **Área do cliente**: ligue a área, adicione o e-mail dele e toque em **Mandar convite no WhatsApp**. Ali também ficam pendências, peças para aprovar, arquivos, relatórios, o recado do topo e as respostas do cliente.
+
+### Prontuário do cliente
+
+No CRM, abra o cartão do cliente > aba **Prontuário**. Ele segue as sete perguntas da reunião de alinhamento, com o roteiro e as leituras possíveis ao lado de cada uma, e termina no diagnóstico, no plano, no número acompanhado e na evolução.
+
+- Salva sozinho enquanto você digita.
+- O cliente só vê depois de **Mostrar ao cliente**, na área dele. O que mudar depois continua como rascunho até **Atualizar para o cliente**; **Parar de mostrar** tira da área dele.
+- **Só para você** guarda impressões e valores. O rascunho e essas anotações ficam na tabela `prontuarios`, que a API nunca entrega a um cliente. O cliente lê só `prontuarios_cliente`, a cópia que você decidiu mostrar.
+- As perguntas ficam em `prontuario.js`, e o roteiro interno em `crm-prontuario.js`.
 
 ### Testar no computador
 

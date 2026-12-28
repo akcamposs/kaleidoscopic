@@ -25,6 +25,8 @@ function status(t) { $('#status').textContent = t || ''; $('#status').hidden = !
 function toast(msg, acts = []) {
   clearTimeout(toastT);
   const box = $('#toast');
+  // Com uma janela aberta, o aviso entra nela: fora dela ficaria atrás e sem clique
+  (document.querySelector('dialog[open]') || document.body).appendChild(box);
   box.innerHTML = `<span>${esc(msg)}</span>`;
   acts.forEach((a) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.t; b.onclick = () => { box.hidden = true; a.f(); }; box.appendChild(b); });
   box.hidden = false; toastT = setTimeout(() => { box.hidden = true; }, 7000);
@@ -232,14 +234,20 @@ function syncPill() {
   const n = cur ? unseen(cur) : 0;
   $('#t-badge').hidden = !n; $('#t-badge').textContent = n;
 }
+const PANELS = { contato: '#form', pront: '#p-pront', area: '#p-area' };
+let pront = null; // prontuário aberto
+function closePront() { if (pront) { pront.fechar(); pront = null; } }
 function tab(which) {
-  const area = which === 'area';
-  $('#t-contato').setAttribute('aria-selected', String(!area));
-  $('#t-area').setAttribute('aria-selected', String(area));
-  $('#form').hidden = area; $('#p-area').hidden = !area;
-  if (area && cur) { markSeen(cur); syncPill(); renderArea(); render(); }
+  for (const [t, panel] of Object.entries(PANELS)) {
+    $('#t-' + t).setAttribute('aria-selected', String(t === which));
+    $(panel).hidden = t !== which;
+  }
+  closePront();
+  if (which === 'area' && cur) { markSeen(cur); syncPill(); renderArea(); render(); }
+  if (which === 'pront' && cur) { const id = cur; pront = K_PRONT_EDITOR.abrir({ box: $('#p-pront'), empresa: leads.get(id), areaLigada: () => Boolean(leads.get(id)?.portal), toast, copiar: copy }); }
 }
 $('#t-contato').onclick = () => tab('contato');
+$('#t-pront').onclick = () => { if ($('#p-pront').hidden) tab('pront'); };
 $('#t-area').onclick = () => tab('area');
 function openLead(id, toMsg, toArea) {
   cur = id || null; curTpl = 0;
@@ -251,8 +259,7 @@ function openLead(id, toMsg, toArea) {
   $$('#f-serv input').forEach((x) => { x.checked = (l.servicos || []).includes(x.value); });
   $('#d-title').textContent = id ? l.empresa || l.nome || 'Contato' : 'Novo contato';
   $('#histsec').hidden = !id; $('#d-del').hidden = !id; $('#d-del').textContent = 'Excluir'; delete $('#d-del').dataset.arm;
-  $('#t-area').disabled = !id;
-  $('#t-area').title = id ? '' : 'Salve o contato primeiro';
+  ['#t-pront', '#t-area'].forEach((t) => { $(t).disabled = !id; $(t).title = id ? '' : 'Salve o contato primeiro'; });
   syncDlgColor(); syncPill(); renderMsg(); if (id) renderHist();
   tab(toArea ? 'area' : 'contato');
   $('#dlg').showModal();
@@ -293,7 +300,7 @@ $('#d-del').onclick = () => {
   const id = cur, l = leads.get(id); $('#dlg').close(); remove(id);
   toast((l.nome || 'Contato') + ' excluído.');
 };
-$('#dlg').addEventListener('close', () => { cur = null; });
+$('#dlg').addEventListener('close', () => { closePront(); cur = null; document.body.appendChild($('#toast')); });
 
 /* ---------- aba "Área do cliente" ---------- */
 let area = null; // dados carregados da empresa aberta
@@ -323,7 +330,7 @@ async function renderArea() {
 
   <section class="asec">
     <h3>Recado no topo da área</h3>
-    <div class="inline"><textarea id="a-recado" rows="2" placeholder="Ex.: Oi, Cassio! Esta semana fechamos o nome da marca.">${esc(l.recado || '')}</textarea><button type="button" class="btn ghost" id="a-recado-save">Salvar recado</button></div>
+    <div class="inline"><textarea id="a-recado" rows="2" placeholder="Ex.: Oi, Marina! Esta semana fechamos o nome da marca.">${esc(l.recado || '')}</textarea><button type="button" class="btn ghost" id="a-recado-save">Salvar recado</button></div>
   </section>
 
   <section class="asec">
@@ -456,7 +463,7 @@ const VIEWS = ['login', 'off', 'loading', 'denied', 'app'];
 const show = (v) => { VIEWS.forEach((x) => { $('#v-' + x).hidden = x !== v; }); $('#views').hidden = $('#acts').hidden = v !== 'app'; };
 if (demo) {
   const bar = $('#demo-bar'); bar.hidden = false;
-  bar.innerHTML = `Demonstração com dados de exemplo, salvos só neste navegador. Mova o cartão da Supris ou troque a fase dela e abra a <a href="cliente.html?demo" target="_blank" rel="noopener">área do cliente de demonstração</a> para ver a mudança. <button type="button" id="demo-reset">Restaurar exemplo</button>`;
+  bar.innerHTML = `Demonstração com dados de exemplo, salvos só neste navegador. Mova o cartão da Pizzaria Exemplo ou troque a fase dela e abra a <a href="cliente.html?demo" target="_blank" rel="noopener">área do cliente de demonstração</a> para ver a mudança. <button type="button" id="demo-reset">Restaurar exemplo</button>`;
   bar.addEventListener('click', (e) => { if (e.target.id === 'demo-reset') { sb.resetDemo(); loadAll(); toast('Exemplo restaurado.'); } });
   $('#l-email').value = K.DEMO_ADMIN;
 } else {

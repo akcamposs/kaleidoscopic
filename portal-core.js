@@ -72,39 +72,69 @@ window.K = (() => {
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 
   // ---------- demonstração: um banco de mentira guardado no navegador ----------
-  const DEMO_KEY = 'kaleido-demo-v1';
+  const DEMO_KEY = 'kaleido-demo-v2';
   const DEMO_CLIENT = 'cliente@exemplo.com';
   const DEMO_ADMIN = 'ana@exemplo.com';
   function seed() {
     const now = Date.now();
     const iso = (days) => new Date(now + days * 864e5).toISOString();
-    const sup = '00000000-0000-4000-8000-000000000001';
-    const pri = '00000000-0000-4000-8000-000000000002';
+    const emp = '00000000-0000-4000-8000-000000000001';
+    const cli = '00000000-0000-4000-8000-000000000002';
     const moodboard = 'data:image/svg+xml,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><rect width="400" height="240" fill="#f2f6fb"/><rect x="16" y="16" width="176" height="208" rx="14" fill="#0e4c92"/><circle cx="104" cy="104" r="46" fill="#85ced1"/><path d="M80 104q24-40 48 0t-48 0" fill="#fff"/><rect x="208" y="16" width="176" height="96" rx="14" fill="#85ced1"/><rect x="208" y="128" width="84" height="96" rx="14" fill="#8acb45"/><rect x="300" y="128" width="84" height="96" rx="14" fill="#ffffff" stroke="#0e4c92" stroke-width="3"/><text x="104" y="196" font-family="sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">supris</text></svg>`);
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><rect width="400" height="240" fill="#f2f6fb"/><rect x="16" y="16" width="176" height="208" rx="14" fill="#0e4c92"/><circle cx="104" cy="104" r="46" fill="#85ced1"/><path d="M80 104q24-40 48 0t-48 0" fill="#fff"/><rect x="208" y="16" width="176" height="96" rx="14" fill="#85ced1"/><rect x="208" y="128" width="84" height="96" rx="14" fill="#8acb45"/><rect x="300" y="128" width="84" height="96" rx="14" fill="#ffffff" stroke="#0e4c92" stroke-width="3"/><text x="104" y="196" font-family="sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">exemplo</text></svg>`);
+    const prontuario = {
+      data: plus(-2),
+      respostas: [
+        { resposta: 'Encher o salão de terça a quinta. No fim de semana já não cabe mais ninguém.', leitura: 'Falta alcance nos dias fracos' },
+        { resposta: 'Famílias do bairro no sábado. Durante a semana, quem sai tarde do trabalho e não quer cozinhar.', leitura: 'Vários momentos, uma vitrine só' },
+        { resposta: 'A massa descansa por dois dias, e o pedido chega quente.', leitura: 'Força escondida' },
+        { resposta: 'Manda mensagem no WhatsApp perguntando o preço.', leitura: 'Falta informação para decidir' },
+        { resposta: 'Quem está no caixa responde quando dá. No teste, a resposta levou 47 minutos.', leitura: 'Espera que esfria a venda' },
+        { resposta: 'As pessoas chamam, mas muitas somem antes de pedir.', leitura: 'Trava em Atender' },
+        { resposta: 'Uma promoção de terça. Vendeu bem, mas ninguém anotou quanto.', leitura: 'Acerto sem registro' },
+      ],
+      caminho: {
+        atrair: { sinal: 'fluindo', vimos: 'O bairro conhece a casa e indica.' },
+        converter: { sinal: 'atencao', vimos: 'O cardápio com preço não está no Instagram.' },
+        atender: { sinal: 'travado', vimos: 'A resposta no WhatsApp levou 47 minutos no teste.' },
+        manter: { sinal: 'saber', vimos: '' },
+      },
+      frase: { objetivo: 'encher as terças e quartas', conserto: 'responder em minutos no WhatsApp', ponto: 'atender' },
+      pediu: 'Posts para o Instagram.',
+      encontramos: 'As pessoas já chamam. Falta responder a tempo e com o preço na mão.',
+      plano: [
+        { quando: 'agora', acao: 'Resposta pronta com cardápio, preço e tempo de entrega', quem: 'Kaleidoscopic', prazo: plus(3), situacao: 'andamento' },
+        { quando: 'depois', acao: 'Cardápio com preço fixado no Instagram', quem: 'Marina', prazo: plus(10), situacao: 'a_fazer' },
+        { quando: 'ainda_nao', acao: 'Anúncio para terça e quarta. Entra quando a resposta estiver rápida.', quem: '', prazo: '', situacao: 'a_fazer' },
+      ],
+      numero: { nome: 'Tempo até a primeira resposta no WhatsApp', inicio: '47 min', hoje: '47 min', meta: '5 min' },
+      evolucao: [{ data: plus(-2), fizemos: 'Reunião de alinhamento.', aprendemos: 'O problema está depois da mensagem, e não na falta de gente.', muda: 'Primeiro a resposta, depois os posts.' }],
+    };
     return {
       empresas: [
-        { id: sup, nome: 'Cassio', empresa: 'Supris (exemplo)', whatsapp: '', instagram: '', nicho: 'Distribuidora B2B (limpeza e descartáveis)', origem: 'Indicação', etapa: 'execucao', fase: 'diagnostico', pacote: 'Projeto avulso', valor: 0, tipo: 'projeto', dor: 'Empresa nova, ainda sem marca, site ou presença.', servicos: ['Marca e identidade', 'Sites e experiências'], proximo: 'Entender o portfólio e os clientes-alvo', data: today(), motivo: '', historico: [{ d: now - 864e5, t: 'Contato cadastrado (exemplo)' }], recado: 'Oi, Cassio! Começamos a construção da sua marca. Assim que você mandar as fotos e a lista de clientes, entramos no planejamento.', portal: true, criado: iso(-3), atualizado: iso(-1) },
-        { id: pri, nome: 'Contato da Prisma', empresa: 'Prisma Solutions (exemplo)', whatsapp: '', instagram: '', nicho: 'Saúde ambiental B2B', origem: 'Outro', etapa: 'proposta', fase: null, pacote: 'Caleidoscópio', valor: 0, tipo: 'mensal', dor: '', servicos: ['CRM e relacionamento', 'Marketing e conteúdo'], proximo: 'Apresentar a proposta completa', data: plus(3), motivo: '', historico: [], recado: '', portal: false, criado: iso(-5), atualizado: iso(-2) },
+        { id: emp, nome: 'Marina', empresa: 'Pizzaria Exemplo', whatsapp: '', instagram: '', nicho: 'Alimentação', origem: 'Indicação', etapa: 'execucao', fase: 'diagnostico', pacote: 'Projeto avulso', valor: 0, tipo: 'projeto', dor: 'Casa cheia no fim de semana e salão vazio de terça a quinta.', servicos: ['Marca e identidade', 'CRM e relacionamento'], proximo: 'Testar a resposta pronta no WhatsApp', data: today(), motivo: '', historico: [{ d: now - 864e5, t: 'Contato cadastrado (exemplo)' }], recado: 'Oi, Marina! O seu prontuário está logo abaixo, com o que conversamos. Assim que você mandar as fotos e o cardápio, entramos no planejamento.', portal: true, criado: iso(-3), atualizado: iso(-1) },
+        { id: cli, nome: 'Rafael', empresa: 'Clínica Exemplo', whatsapp: '', instagram: '', nicho: 'Clínica e saúde', origem: 'Outro', etapa: 'proposta', fase: null, pacote: 'Caleidoscópio', valor: 0, tipo: 'mensal', dor: '', servicos: ['CRM e relacionamento', 'Marketing e conteúdo'], proximo: 'Apresentar a proposta completa', data: plus(3), motivo: '', historico: [], recado: '', portal: false, criado: iso(-5), atualizado: iso(-2) },
       ],
-      membros: [{ id: uuid(), empresa_id: sup, email: DEMO_CLIENT, nome: 'Cassio', criado: iso(-1) }],
+      membros: [{ id: uuid(), empresa_id: emp, email: DEMO_CLIENT, nome: 'Marina', criado: iso(-1) }],
       tarefas: [
-        { id: uuid(), empresa_id: sup, titulo: 'Mandar fotos do estoque, da frota e da equipe', detalhe: 'Pode ser pelo celular mesmo. Vão para o site e as redes.', com: 'cliente', status: 'a_fazer', prazo: plus(2), criado: iso(-1) },
-        { id: uuid(), empresa_id: sup, titulo: 'Listar os 5 principais tipos de cliente', detalhe: 'Ex.: plataformas, estaleiros, restaurantes, condomínios.', com: 'cliente', status: 'a_fazer', prazo: plus(4), criado: iso(-1) },
-        { id: uuid(), empresa_id: sup, titulo: 'Pesquisa de mercado: distribuidoras da região', detalhe: '', com: 'agencia', status: 'fazendo', prazo: plus(3), criado: iso(-1) },
-        { id: uuid(), empresa_id: sup, titulo: 'Caminhos de nome e conceito da marca', detalhe: '', com: 'agencia', status: 'a_fazer', prazo: plus(8), criado: iso(-1) },
-        { id: uuid(), empresa_id: sup, titulo: 'Encontro de início', detalhe: '', com: 'agencia', status: 'feito', prazo: plus(-2), criado: iso(-3) },
+        { id: uuid(), empresa_id: emp, titulo: 'Mandar fotos do salão, da equipe e do forno', detalhe: 'Pode ser pelo celular mesmo. Vão para o site e as redes.', com: 'cliente', status: 'a_fazer', prazo: plus(2), criado: iso(-1) },
+        { id: uuid(), empresa_id: emp, titulo: 'Mandar o cardápio com os preços de hoje', detalhe: 'Pode ser uma foto do cardápio da mesa.', com: 'cliente', status: 'a_fazer', prazo: plus(4), criado: iso(-1) },
+        { id: uuid(), empresa_id: emp, titulo: 'Resposta pronta para o primeiro contato no WhatsApp', detalhe: '', com: 'agencia', status: 'fazendo', prazo: plus(3), criado: iso(-1) },
+        { id: uuid(), empresa_id: emp, titulo: 'Ideias para o movimento de terça a quinta', detalhe: '', com: 'agencia', status: 'a_fazer', prazo: plus(8), criado: iso(-1) },
+        { id: uuid(), empresa_id: emp, titulo: 'Encontro de início', detalhe: '', com: 'agencia', status: 'feito', prazo: plus(-2), criado: iso(-3) },
       ],
       aprovacoes: [
-        { id: uuid(), empresa_id: sup, titulo: 'Moodboard da marca', detalhe: 'Azul-marinho do mar, aqua de limpeza e verde de cuidado. É a direção, não a logo final.', link: '', imagem: moodboard, status: 'pendente', comentario: null, criado: iso(-0.2) },
+        { id: uuid(), empresa_id: emp, titulo: 'Moodboard da marca', detalhe: 'Azul, água e verde, para fugir do vermelho que todas usam. É a direção, não a logo final.', link: '', imagem: moodboard, status: 'pendente', comentario: null, criado: iso(-0.2) },
       ],
       arquivos: [
-        { id: uuid(), empresa_id: sup, titulo: 'Resumo do encontro de início', link: 'https://agenciakaleidoscopic.com', tipo: 'documento', criado: iso(-2) },
+        { id: uuid(), empresa_id: emp, titulo: 'Resumo do encontro de início', link: 'https://agenciakaleidoscopic.com', tipo: 'documento', criado: iso(-2) },
       ],
       relatorios: [],
+      prontuarios: [{ id: emp, empresa_id: emp, dados: prontuario, notas: 'Exemplo de anotação interna: a Marina decide sozinha, mas ouve muito o gerente.', atualizado: iso(-1) }],
+      prontuarios_cliente: [{ id: emp, empresa_id: emp, dados: prontuario, atualizado: iso(-1) }],
       novidades: [
-        { id: uuid(), empresa_id: sup, texto: 'Seu projeto avançou para: Boas-vindas', autor: 'sistema', criado: iso(-3) },
-        { id: uuid(), empresa_id: sup, texto: 'Seu projeto avançou para: Diagnóstico', autor: 'sistema', criado: iso(-1) },
+        { id: uuid(), empresa_id: emp, texto: 'Seu projeto avançou para: Boas-vindas', autor: 'sistema', criado: iso(-3) },
+        { id: uuid(), empresa_id: emp, texto: 'Seu projeto avançou para: Diagnóstico', autor: 'sistema', criado: iso(-1) },
       ],
       config: [],
     };
@@ -139,7 +169,7 @@ window.K = (() => {
       single() { this.one = true; return this; }
       maybeSingle() { this.one = true; return this; }
       then(ok, fail) { return Promise.resolve().then(() => this.run()).then(ok, fail); }
-      allowed(r) { return isAdmin() || (this.t !== 'empresas' && this.t !== 'config' && this.t !== 'membros' && isMember(r.empresa_id)); }
+      allowed(r) { return isAdmin() || (this.t !== 'empresas' && this.t !== 'config' && this.t !== 'membros' && this.t !== 'prontuarios' && isMember(r.empresa_id)); }
       run() {
         const rows = table(this.t);
         const match = (r) => this.filters.every((f) => f(r)) && this.allowed(r);
@@ -178,7 +208,7 @@ window.K = (() => {
         }
         if (this.op === 'delete') {
           data[this.t] = rows.filter((r) => !match(r));
-          if (this.t === 'empresas') for (const t of ['membros', 'tarefas', 'aprovacoes', 'arquivos', 'relatorios', 'novidades']) data[t] = table(t).filter((r) => data.empresas.some((e) => e.id === r.empresa_id));
+          if (this.t === 'empresas') for (const t of ['membros', 'tarefas', 'aprovacoes', 'arquivos', 'relatorios', 'novidades', 'prontuarios', 'prontuarios_cliente']) data[t] = table(t).filter((r) => data.empresas.some((e) => e.id === r.empresa_id));
           save();
           return { data: null, error: null };
         }
