@@ -94,6 +94,25 @@ CREATE TABLE IF NOT EXISTS novidades (
 );
 CREATE INDEX IF NOT EXISTS novidades_empresa ON novidades(empresa_id, criado);
 
+-- Prontuário: o rascunho e as anotações internas. O cliente nunca lê esta tabela.
+CREATE TABLE IF NOT EXISTS prontuarios (
+  id TEXT PRIMARY KEY,
+  empresa_id TEXT NOT NULL UNIQUE REFERENCES empresas(id) ON DELETE CASCADE,
+  dados TEXT NOT NULL DEFAULT '{}',
+  notas TEXT,
+  criado TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  atualizado TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+-- A versão do prontuário que o cliente vê. Só existe quando a agência decide mostrar.
+CREATE TABLE IF NOT EXISTS prontuarios_cliente (
+  id TEXT PRIMARY KEY,
+  empresa_id TEXT NOT NULL UNIQUE REFERENCES empresas(id) ON DELETE CASCADE,
+  dados TEXT NOT NULL DEFAULT '{}',
+  criado TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  atualizado TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
 CREATE TABLE IF NOT EXISTS config (
   id TEXT PRIMARY KEY,
   valor TEXT NOT NULL DEFAULT '{}'

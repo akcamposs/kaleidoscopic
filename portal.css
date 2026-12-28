@@ -151,3 +151,45 @@ footer.slim .fine { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: 
 }
 
 .login-motivo{margin-top:.9rem;font-size:.85rem;line-height:1.4;color:#B3205A;background:#FDECF2;border-radius:10px;padding:.6rem .8rem}
+
+/* ---------- prontuário (área do cliente) ---------- */
+.pront-box .hint { padding-right: 44px; }
+.pront { display: grid; gap: 28px; }
+.pront h3 { font-size: 17px; margin-bottom: 12px; }
+.pr-frase { font: 600 clamp(20px, 2.5vw, 30px)/1.35 Unbounded, sans-serif; letter-spacing: -.01em; max-width: 34em; text-wrap: pretty; }
+.pr-dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.pr-dupla > div { background: var(--soft); border-radius: 16px; padding: 18px; }
+.pr-dupla h3 { margin-bottom: 6px; font-size: 15px; }
+.pr-caminho { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pr-caminho li { --s: var(--line); display: grid; gap: 6px; align-content: start; justify-items: start; background: var(--soft); border-radius: 16px; padding: 16px; border-top: 6px solid var(--s); }
+.pr-caminho li b { font: 600 17px Unbounded, sans-serif; }
+.pr-caminho li small { color: var(--muted); font-size: 14px; }
+.pr-caminho li p { font-size: 15px; }
+.pr-caminho .s-saber, .pr-sit { --s: color-mix(in srgb, var(--muted) 55%, var(--bg)); }
+.pr-caminho .s-travado { --s: var(--mag); }
+.pr-caminho .s-atencao { --s: var(--sun); }
+.pr-caminho .s-fluindo { --s: var(--lime); }
+.pr-sinal, .pr-sit { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--s, var(--line)) 34%, var(--bg)); color: var(--ink); white-space: nowrap; }
+.pr-plano { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; align-items: start; }
+.pr-plano > div { background: var(--soft); border-radius: 16px; padding: 16px 18px; }
+.pr-plano .q-agora { background: color-mix(in srgb, var(--cobalt) 15%, var(--bg)); }
+.pr-plano h4 { font: 600 16px Unbounded, sans-serif; margin: 0 0 10px; }
+.pr-plano ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pr-plano li { display: grid; gap: 6px; justify-items: start; }
+.pr-plano li b { font-weight: 600; }
+.pr-plano li small { color: var(--muted); font-size: 14px; }
+.pr-sit.andamento { --s: var(--cobalt); }
+.pr-sit.esperando { --s: var(--tang); }
+.pr-sit.feito { --s: var(--lime); }
+.pront .tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); margin-bottom: 0; }
+.pr-evolucao { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.pr-evolucao li { display: grid; gap: 4px; padding-left: 18px; border-left: 4px solid var(--aqua); }
+.pr-evolucao time { font-weight: 600; color: var(--muted); font-size: 14px; }
+.pr-ouvimos summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.pr-ouvimos dl { margin: 6px 0 0; display: grid; gap: 14px; }
+.pr-ouvimos dl > div { background: var(--soft); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; }
+.pr-ouvimos dt { font-weight: 600; }
+.pr-ouvimos dd { margin: 0; }
+.pr-ouvimos .lei { color: var(--muted); font-size: 15px; }
+@media (max-width: 860px) { .pr-caminho { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .pr-caminho { grid-template-columns: minmax(0, 1fr); } }

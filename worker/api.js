@@ -23,11 +23,15 @@ const TABLES = {
   arquivos: ['id', 'empresa_id', 'titulo', 'link', 'tipo', 'criado'],
   relatorios: ['id', 'empresa_id', 'mes', 'alcance', 'contatos', 'vendas', 'destaque', 'link', 'criado'],
   novidades: ['id', 'empresa_id', 'texto', 'autor', 'criado'],
+  prontuarios: ['id', 'empresa_id', 'dados', 'notas', 'criado', 'atualizado'],
+  prontuarios_cliente: ['id', 'empresa_id', 'dados', 'criado', 'atualizado'],
   config: ['id', 'valor'],
 };
-const JSON_COLS = new Set(['servicos', 'historico', 'valor@config']);
+const JSON_COLS = new Set(['servicos', 'historico', 'dados', 'valor@config']);
+const JSON_OBJ = new Set(['valor', 'dados']); // guardam um objeto; as outras guardam uma lista
 const BOOL_COLS = new Set(['portal']);
-const CLIENT_READ = new Set(['tarefas', 'aprovacoes', 'arquivos', 'relatorios', 'novidades']);
+// "prontuarios" fica de fora de propósito: tem o rascunho e as anotações internas da agência
+const CLIENT_READ = new Set(['tarefas', 'aprovacoes', 'arquivos', 'relatorios', 'novidades', 'prontuarios_cliente']);
 
 const PHASE = { diagnostico: 'Diagnóstico', planejamento: 'Planejamento', producao: 'Produção', aprovacao: 'Aprovação', entrega: 'Entrega' };
 const STAGE = { novo: 'Primeira conversa', conversa: 'Primeira conversa', raiok: 'Raio-K (diagnóstico de 7 dias)', proposta: 'Proposta', negociacao: 'Ajustes da proposta', fechado: 'Boas-vindas', execucao: 'Projeto em andamento', renovacao: 'Resultados e próximo ciclo', perdido: 'Projeto pausado' };
@@ -92,7 +96,7 @@ function toRow(table, obj) {
   const out = {};
   for (const [k, v] of Object.entries(obj || {})) {
     if (!cols.includes(k)) continue;
-    if (JSON_COLS.has(k) || JSON_COLS.has(k + '@' + table)) out[k] = JSON.stringify(v ?? (k === 'valor' ? {} : []));
+    if (JSON_COLS.has(k) || JSON_COLS.has(k + '@' + table)) out[k] = JSON.stringify(v ?? (JSON_OBJ.has(k) ? {} : []));
     else if (BOOL_COLS.has(k)) out[k] = v ? 1 : 0;
     else out[k] = v === undefined ? null : v;
   }
@@ -102,7 +106,7 @@ function fromRow(table, row) {
   if (!row) return row;
   const out = { ...row };
   for (const k of Object.keys(out)) {
-    if (JSON_COLS.has(k) || JSON_COLS.has(k + '@' + table)) { try { out[k] = JSON.parse(out[k]); } catch (_) { out[k] = k === 'valor' ? {} : []; } }
+    if (JSON_COLS.has(k) || JSON_COLS.has(k + '@' + table)) { try { out[k] = JSON.parse(out[k]); } catch (_) { out[k] = JSON_OBJ.has(k) ? {} : []; } }
     else if (BOOL_COLS.has(k)) out[k] = Boolean(out[k]);
   }
   return out;

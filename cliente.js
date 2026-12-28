@@ -60,11 +60,12 @@
   async function loadDetails() {
     const p = projects.find((x) => x.id === current);
     const q = (t, col, asc) => sb.from(t).select('*').eq('empresa_id', current).order(col, { ascending: asc });
-    const [tar, apr, arq, rel, nov] = await Promise.all([
+    const [tar, apr, arq, rel, nov, pro] = await Promise.all([
       q('tarefas', 'prazo', true), q('aprovacoes', 'criado', false), q('arquivos', 'criado', false),
-      q('relatorios', 'mes', false), q('novidades', 'criado', false),
+      q('relatorios', 'mes', false), q('novidades', 'criado', false), q('prontuarios_cliente', 'atualizado', false),
     ]);
     render(p, tar.data || [], apr.data || [], arq.data || [], rel.data || [], nov.data || []);
+    renderPront((pro.data || [])[0]);
   }
 
   // Atualização ao vivo: quando a Ana muda algo no CRM, a tela muda sozinha
@@ -72,7 +73,7 @@
     if (channel) sb.removeAllChannels();
     const refresh = () => { clearTimeout(loadTimer); loadTimer = setTimeout(load, 300); };
     channel = sb.channel('lente-' + current);
-    for (const t of ['novidades', 'tarefas', 'aprovacoes', 'arquivos', 'relatorios']) {
+    for (const t of ['novidades', 'tarefas', 'aprovacoes', 'arquivos', 'relatorios', 'prontuarios_cliente']) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: 'empresa_id=eq.' + current }, refresh);
     }
     channel.subscribe();
@@ -192,6 +193,19 @@
     const who = { agencia: 'Kaleidoscopic', sistema: 'Atualização', cliente: 'Você' };
     $('#feed').innerHTML = novidades.length ? novidades.slice(0, 30).map((n) => `<li class="${n.autor}"><span>${who[n.autor] || ''} · ${when(n.criado)}</span>${esc(n.texto)}</li>`).join('')
       : '<li class="none">As novidades do projeto aparecem aqui.</li>';
+  }
+
+  // prontuário: só aparece depois que a agência mostra
+  let prontVisto = '';
+  function renderPront(row) {
+    const d = row && K_PRONT.normalizar(row.dados);
+    const some = Boolean(d) && !K_PRONT.vazio(d);
+    $('#b-pront').hidden = !some;
+    const chave = some ? current + JSON.stringify(row) : '';
+    if (chave === prontVisto) return; // sem mudança: não fecha o que o cliente abriu
+    prontVisto = chave;
+    $('#pr-quando').textContent = some ? `O que entendemos juntos e o plano para a sua empresa. Atualizado em ${when(row.atualizado)}.` : '';
+    $('#pront').innerHTML = some ? K_PRONT.html(d) : '';
   }
 
   // ---------- ações do cliente ----------

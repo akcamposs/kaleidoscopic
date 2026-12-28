@@ -95,6 +95,7 @@
   <div class="dh"><h2 id="d-title">Novo contato</h2><span class="portal-pill" id="d-pill" hidden>Área do cliente ligada</span><button type="button" class="x" id="d-close" aria-label="Fechar">×</button></div>
   <div class="dtabs" role="tablist" aria-label="Seções do contato">
     <button role="tab" id="t-contato" aria-controls="form" aria-selected="true" type="button">Contato e venda</button>
+    <button role="tab" id="t-pront" aria-controls="p-pront" aria-selected="false" type="button">Prontuário</button>
     <button role="tab" id="t-area" aria-controls="p-area" aria-selected="false" type="button">Área do cliente <span class="badge" id="t-badge" hidden></span></button>
   </div>
 
@@ -138,6 +139,7 @@
     </div>
   </form>
 
+  <div class="db pront" id="p-pront" role="tabpanel" aria-labelledby="t-pront" hidden></div>
   <div class="db" id="p-area" role="tabpanel" aria-labelledby="t-area" hidden></div>
 </dialog>
 
@@ -169,7 +171,9 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="portal-core.js"></script>
+<script src="prontuario.js"></script>
 <script src="crm-mensagens.js"></script>
+<script src="crm-prontuario.js"></script>
 <script src="crm.js"></script>
 </body>
 </html>
